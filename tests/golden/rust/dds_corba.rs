@@ -432,6 +432,21 @@ pub mod dds_corba {
         /// `publish`.
         #[allow(clippy::type_complexity)]
         pub fn publish(&self, s: &Sample) -> Result<(), ::rustorb_core::SystemException> {
+            let mut call = __PublisherPublishCall {
+                s: s as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("publish", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("publish").args(|out| {
                 <Sample as ::rustorb_core::idl::IdlType>::write(s, out)?;
                 Ok(())
@@ -458,6 +473,22 @@ pub mod dds_corba {
                 .map_err(::rustorb_core::idl::system_exception)?;
             Ok(())
         }
+    }
+
+    /// The arguments and result of `Publisher::publish` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __PublisherPublishCall {
+        pub(crate) s: *const Sample,
+        pub(crate) ret: Option<Result<(), ::rustorb_core::SystemException>>,
     }
 
     impl ::rustorb_core::idl::IdlType for Publisher {
@@ -558,6 +589,26 @@ pub mod dds_corba {
                     Ok(())
                 }
                 _ => Err(::rustorb_core::idl::unknown_operation()),
+            }
+        }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "publish" => {
+                    let Some(call) = call.downcast_mut::<__PublisherPublishCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let s = unsafe { &*call.s };
+                    call.ret = Some(self.0.publish(s));
+                    Ok(true)
+                }
+                _ => Ok(false),
             }
         }
     }

@@ -1731,6 +1731,22 @@ pub mod cos_naming {
             n: &[NameComponent],
         ) -> Result<::std::option::Option<::rustorb_core::ObjectRef>, naming_context::ResolveError>
         {
+            let mut call = __NamingContextResolveCall {
+                n: n as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("resolve", &mut call).map_err(|e| {
+                naming_context::ResolveError::from_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("resolve").args(|out| {
                 <alias::Name as ::rustorb_core::idl::IdlType>::write(n, out)?;
                 Ok(())
@@ -1768,6 +1784,22 @@ pub mod cos_naming {
         /// `unbind`.
         #[allow(clippy::type_complexity)]
         pub fn unbind(&self, n: &[NameComponent]) -> Result<(), naming_context::UnbindError> {
+            let mut call = __NamingContextUnbindCall {
+                n: n as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("unbind", &mut call).map_err(|e| {
+                naming_context::UnbindError::from_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("unbind").args(|out| {
                 <alias::Name as ::rustorb_core::idl::IdlType>::write(n, out)?;
                 Ok(())
@@ -1800,6 +1832,18 @@ pub mod cos_naming {
         pub fn new_context(
             &self,
         ) -> Result<::std::option::Option<NamingContext>, ::rustorb_core::SystemException> {
+            let mut call = __NamingContextNewContextCall { ret: None };
+            if self.0.call_typed("new_context", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("new_context");
             let reply = request
                 .invoke()
@@ -1831,6 +1875,28 @@ pub mod cos_naming {
             n: &[NameComponent],
         ) -> Result<::std::option::Option<NamingContext>, naming_context::BindNewContextError>
         {
+            let mut call = __NamingContextBindNewContextCall {
+                n: n as *const _,
+                ret: None,
+            };
+            if self
+                .0
+                .call_typed("bind_new_context", &mut call)
+                .map_err(|e| {
+                    naming_context::BindNewContextError::from_exception(
+                        ::rustorb_core::Exception::System(e),
+                    )
+                })?
+            {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("bind_new_context").args(|out| {
                 <alias::Name as ::rustorb_core::idl::IdlType>::write(n, out)?;
                 Ok(())
@@ -1866,6 +1932,19 @@ pub mod cos_naming {
         /// `destroy`.
         #[allow(clippy::type_complexity)]
         pub fn destroy(&self) -> Result<(), naming_context::DestroyError> {
+            let mut call = __NamingContextDestroyCall { ret: None };
+            if self.0.call_typed("destroy", &mut call).map_err(|e| {
+                naming_context::DestroyError::from_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("destroy");
             request
                 .invoke()
@@ -1893,6 +1972,23 @@ pub mod cos_naming {
             (BindingList, ::std::option::Option<BindingIterator>),
             ::rustorb_core::SystemException,
         > {
+            let mut call = __NamingContextListCall {
+                how_many: Some(how_many),
+                ret: None,
+            };
+            if self.0.call_typed("list", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
+            #[allow(clippy::unnecessary_literal_unwrap)]
+            let how_many = call.how_many.take().unwrap();
             let request = self.0.request("list").args(|out| {
                 <::rustorb_core::idl::ULong as ::rustorb_core::idl::IdlType>::write(
                     &how_many, out,
@@ -1932,6 +2028,110 @@ pub mod cos_naming {
             let bi = <BindingIterator as ::rustorb_core::idl::IdlType>::read(&mut input)?;
             Ok((bl, bi))
         }
+    }
+
+    /// The arguments and result of `NamingContext::resolve` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __NamingContextResolveCall {
+        pub(crate) n: *const [NameComponent],
+        pub(crate) ret: Option<
+            Result<::std::option::Option<::rustorb_core::ObjectRef>, naming_context::ResolveError>,
+        >,
+    }
+
+    /// The arguments and result of `NamingContext::unbind` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __NamingContextUnbindCall {
+        pub(crate) n: *const [NameComponent],
+        pub(crate) ret: Option<Result<(), naming_context::UnbindError>>,
+    }
+
+    /// The arguments and result of `NamingContext::new_context` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __NamingContextNewContextCall {
+        pub(crate) ret:
+            Option<Result<::std::option::Option<NamingContext>, ::rustorb_core::SystemException>>,
+    }
+
+    /// The arguments and result of `NamingContext::bind_new_context` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __NamingContextBindNewContextCall {
+        pub(crate) n: *const [NameComponent],
+        pub(crate) ret: Option<
+            Result<::std::option::Option<NamingContext>, naming_context::BindNewContextError>,
+        >,
+    }
+
+    /// The arguments and result of `NamingContext::destroy` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __NamingContextDestroyCall {
+        pub(crate) ret: Option<Result<(), naming_context::DestroyError>>,
+    }
+
+    /// The arguments and result of `NamingContext::list` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __NamingContextListCall {
+        pub(crate) how_many: Option<u32>,
+        pub(crate) ret: Option<
+            Result<
+                (BindingList, ::std::option::Option<BindingIterator>),
+                ::rustorb_core::SystemException,
+            >,
+        >,
     }
 
     impl ::rustorb_core::idl::IdlType for NamingContext {
@@ -2185,6 +2385,69 @@ pub mod cos_naming {
                 _ => Err(::rustorb_core::idl::unknown_operation()),
             }
         }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "resolve" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextResolveCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let n = unsafe { &*call.n };
+                    call.ret = Some(self.0.resolve(n));
+                    Ok(true)
+                }
+                "unbind" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextUnbindCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let n = unsafe { &*call.n };
+                    call.ret = Some(self.0.unbind(n));
+                    Ok(true)
+                }
+                "new_context" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextNewContextCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.new_context());
+                    Ok(true)
+                }
+                "bind_new_context" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextBindNewContextCall>()
+                    else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let n = unsafe { &*call.n };
+                    call.ret = Some(self.0.bind_new_context(n));
+                    Ok(true)
+                }
+                "destroy" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextDestroyCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.destroy());
+                    Ok(true)
+                }
+                "list" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextListCall>() else {
+                        return Ok(false);
+                    };
+                    let Some(how_many) = call.how_many.take() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.list(how_many));
+                    Ok(true)
+                }
+                _ => Ok(false),
+            }
+        }
     }
 
     /// A reference to an object of the IDL interface `CosNaming::BindingIterator`.
@@ -2240,6 +2503,18 @@ pub mod cos_naming {
         /// `next_one`.
         #[allow(clippy::type_complexity)]
         pub fn next_one(&self) -> Result<(bool, Binding), ::rustorb_core::SystemException> {
+            let mut call = __BindingIteratorNextOneCall { ret: None };
+            if self.0.call_typed("next_one", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("next_one");
             let reply = request
                 .invoke()
@@ -2274,6 +2549,23 @@ pub mod cos_naming {
             &self,
             how_many: u32,
         ) -> Result<(bool, BindingList), ::rustorb_core::SystemException> {
+            let mut call = __BindingIteratorNextNCall {
+                how_many: Some(how_many),
+                ret: None,
+            };
+            if self.0.call_typed("next_n", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
+            #[allow(clippy::unnecessary_literal_unwrap)]
+            let how_many = call.how_many.take().unwrap();
             let request = self.0.request("next_n").args(|out| {
                 <::rustorb_core::idl::ULong as ::rustorb_core::idl::IdlType>::write(
                     &how_many, out,
@@ -2316,6 +2608,18 @@ pub mod cos_naming {
         /// `destroy`.
         #[allow(clippy::type_complexity)]
         pub fn destroy(&self) -> Result<(), ::rustorb_core::SystemException> {
+            let mut call = __BindingIteratorDestroyCall { ret: None };
+            if self.0.call_typed("destroy", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("destroy");
             request
                 .invoke()
@@ -2333,6 +2637,52 @@ pub mod cos_naming {
                 .map_err(::rustorb_core::idl::system_exception)?;
             Ok(())
         }
+    }
+
+    /// The arguments and result of `BindingIterator::next_one` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __BindingIteratorNextOneCall {
+        pub(crate) ret: Option<Result<(bool, Binding), ::rustorb_core::SystemException>>,
+    }
+
+    /// The arguments and result of `BindingIterator::next_n` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __BindingIteratorNextNCall {
+        pub(crate) how_many: Option<u32>,
+        pub(crate) ret: Option<Result<(bool, BindingList), ::rustorb_core::SystemException>>,
+    }
+
+    /// The arguments and result of `BindingIterator::destroy` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __BindingIteratorDestroyCall {
+        pub(crate) ret: Option<Result<(), ::rustorb_core::SystemException>>,
     }
 
     impl ::rustorb_core::idl::IdlType for BindingIterator {
@@ -2463,6 +2813,41 @@ pub mod cos_naming {
                     Ok(())
                 }
                 _ => Err(::rustorb_core::idl::unknown_operation()),
+            }
+        }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "next_one" => {
+                    let Some(call) = call.downcast_mut::<__BindingIteratorNextOneCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.next_one());
+                    Ok(true)
+                }
+                "next_n" => {
+                    let Some(call) = call.downcast_mut::<__BindingIteratorNextNCall>() else {
+                        return Ok(false);
+                    };
+                    let Some(how_many) = call.how_many.take() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.next_n(how_many));
+                    Ok(true)
+                }
+                "destroy" => {
+                    let Some(call) = call.downcast_mut::<__BindingIteratorDestroyCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.destroy());
+                    Ok(true)
+                }
+                _ => Ok(false),
             }
         }
     }
@@ -3080,6 +3465,24 @@ pub mod cos_naming {
             &self,
             n: &[NameComponent],
         ) -> Result<naming_context_ext::StringName, naming_context_ext::ToStringError> {
+            let mut call = __NamingContextExtToStringCall {
+                n: n as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("to_string", &mut call).map_err(|e| {
+                naming_context_ext::ToStringError::from_exception(
+                    ::rustorb_core::Exception::System(e),
+                )
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("to_string").args(|out| {
                 <alias::Name as ::rustorb_core::idl::IdlType>::write(n, out)?;
                 Ok(())
@@ -3120,6 +3523,24 @@ pub mod cos_naming {
         /// `to_name`.
         #[allow(clippy::type_complexity)]
         pub fn to_name(&self, sn: &str) -> Result<Name, naming_context_ext::ToNameError> {
+            let mut call = __NamingContextExtToNameCall {
+                sn: sn as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("to_name", &mut call).map_err(|e| {
+                naming_context_ext::ToNameError::from_exception(::rustorb_core::Exception::System(
+                    e,
+                ))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("to_name").args(|out| {
                 <naming_context_ext::alias::StringName as ::rustorb_core::idl::IdlType>::write(
                     sn, out,
@@ -3162,6 +3583,23 @@ pub mod cos_naming {
             addr: &str,
             sn: &str,
         ) -> Result<naming_context_ext::UrlString, naming_context_ext::ToUrlError> {
+            let mut call = __NamingContextExtToUrlCall {
+                addr: addr as *const _,
+                sn: sn as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("to_url", &mut call).map_err(|e| {
+                naming_context_ext::ToUrlError::from_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("to_url").args(|out| {
                 <naming_context_ext::alias::Address as ::rustorb_core::idl::IdlType>::write(
                     addr, out,
@@ -3217,6 +3655,24 @@ pub mod cos_naming {
             ::std::option::Option<::rustorb_core::ObjectRef>,
             naming_context_ext::ResolveStrError,
         > {
+            let mut call = __NamingContextExtResolveStrCall {
+                n: n as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("resolve_str", &mut call).map_err(|e| {
+                naming_context_ext::ResolveStrError::from_exception(
+                    ::rustorb_core::Exception::System(e),
+                )
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("resolve_str").args(|out| {
                 <naming_context_ext::alias::StringName as ::rustorb_core::idl::IdlType>::write(
                     n, out,
@@ -3412,6 +3868,22 @@ pub mod cos_naming {
             n: &[NameComponent],
         ) -> Result<::std::option::Option<::rustorb_core::ObjectRef>, naming_context::ResolveError>
         {
+            let mut call = __NamingContextResolveCall {
+                n: n as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("resolve", &mut call).map_err(|e| {
+                naming_context::ResolveError::from_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("resolve").args(|out| {
                 <alias::Name as ::rustorb_core::idl::IdlType>::write(n, out)?;
                 Ok(())
@@ -3449,6 +3921,22 @@ pub mod cos_naming {
         /// `unbind`.
         #[allow(clippy::type_complexity)]
         pub fn unbind(&self, n: &[NameComponent]) -> Result<(), naming_context::UnbindError> {
+            let mut call = __NamingContextUnbindCall {
+                n: n as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("unbind", &mut call).map_err(|e| {
+                naming_context::UnbindError::from_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("unbind").args(|out| {
                 <alias::Name as ::rustorb_core::idl::IdlType>::write(n, out)?;
                 Ok(())
@@ -3481,6 +3969,18 @@ pub mod cos_naming {
         pub fn new_context(
             &self,
         ) -> Result<::std::option::Option<NamingContext>, ::rustorb_core::SystemException> {
+            let mut call = __NamingContextNewContextCall { ret: None };
+            if self.0.call_typed("new_context", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("new_context");
             let reply = request
                 .invoke()
@@ -3512,6 +4012,28 @@ pub mod cos_naming {
             n: &[NameComponent],
         ) -> Result<::std::option::Option<NamingContext>, naming_context::BindNewContextError>
         {
+            let mut call = __NamingContextBindNewContextCall {
+                n: n as *const _,
+                ret: None,
+            };
+            if self
+                .0
+                .call_typed("bind_new_context", &mut call)
+                .map_err(|e| {
+                    naming_context::BindNewContextError::from_exception(
+                        ::rustorb_core::Exception::System(e),
+                    )
+                })?
+            {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("bind_new_context").args(|out| {
                 <alias::Name as ::rustorb_core::idl::IdlType>::write(n, out)?;
                 Ok(())
@@ -3547,6 +4069,19 @@ pub mod cos_naming {
         /// `destroy`.
         #[allow(clippy::type_complexity)]
         pub fn destroy(&self) -> Result<(), naming_context::DestroyError> {
+            let mut call = __NamingContextDestroyCall { ret: None };
+            if self.0.call_typed("destroy", &mut call).map_err(|e| {
+                naming_context::DestroyError::from_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("destroy");
             request
                 .invoke()
@@ -3574,6 +4109,23 @@ pub mod cos_naming {
             (BindingList, ::std::option::Option<BindingIterator>),
             ::rustorb_core::SystemException,
         > {
+            let mut call = __NamingContextListCall {
+                how_many: Some(how_many),
+                ret: None,
+            };
+            if self.0.call_typed("list", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
+            #[allow(clippy::unnecessary_literal_unwrap)]
+            let how_many = call.how_many.take().unwrap();
             let request = self.0.request("list").args(|out| {
                 <::rustorb_core::idl::ULong as ::rustorb_core::idl::IdlType>::write(
                     &how_many, out,
@@ -3613,6 +4165,78 @@ pub mod cos_naming {
             let bi = <BindingIterator as ::rustorb_core::idl::IdlType>::read(&mut input)?;
             Ok((bl, bi))
         }
+    }
+
+    /// The arguments and result of `NamingContextExt::to_string` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __NamingContextExtToStringCall {
+        pub(crate) n: *const [NameComponent],
+        pub(crate) ret:
+            Option<Result<naming_context_ext::StringName, naming_context_ext::ToStringError>>,
+    }
+
+    /// The arguments and result of `NamingContextExt::to_name` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __NamingContextExtToNameCall {
+        pub(crate) sn: *const str,
+        pub(crate) ret: Option<Result<Name, naming_context_ext::ToNameError>>,
+    }
+
+    /// The arguments and result of `NamingContextExt::to_url` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __NamingContextExtToUrlCall {
+        pub(crate) addr: *const str,
+        pub(crate) sn: *const str,
+        pub(crate) ret:
+            Option<Result<naming_context_ext::UrlString, naming_context_ext::ToUrlError>>,
+    }
+
+    /// The arguments and result of `NamingContextExt::resolve_str` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __NamingContextExtResolveStrCall {
+        pub(crate) n: *const str,
+        pub(crate) ret: Option<
+            Result<
+                ::std::option::Option<::rustorb_core::ObjectRef>,
+                naming_context_ext::ResolveStrError,
+            >,
+        >,
     }
 
     impl ::rustorb_core::idl::IdlType for NamingContextExt {
@@ -3878,6 +4502,107 @@ pub mod cos_naming {
                     Ok(())
                 }
                 _ => Err(::rustorb_core::idl::unknown_operation()),
+            }
+        }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "to_string" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextExtToStringCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let n = unsafe { &*call.n };
+                    call.ret = Some(self.0.to_string(n));
+                    Ok(true)
+                }
+                "to_name" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextExtToNameCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let sn = unsafe { &*call.sn };
+                    call.ret = Some(self.0.to_name(sn));
+                    Ok(true)
+                }
+                "to_url" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextExtToUrlCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let addr = unsafe { &*call.addr };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let sn = unsafe { &*call.sn };
+                    call.ret = Some(self.0.to_url(addr, sn));
+                    Ok(true)
+                }
+                "resolve_str" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextExtResolveStrCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let n = unsafe { &*call.n };
+                    call.ret = Some(self.0.resolve_str(n));
+                    Ok(true)
+                }
+                "resolve" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextResolveCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let n = unsafe { &*call.n };
+                    call.ret = Some(self.0.resolve(n));
+                    Ok(true)
+                }
+                "unbind" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextUnbindCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let n = unsafe { &*call.n };
+                    call.ret = Some(self.0.unbind(n));
+                    Ok(true)
+                }
+                "new_context" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextNewContextCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.new_context());
+                    Ok(true)
+                }
+                "bind_new_context" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextBindNewContextCall>()
+                    else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let n = unsafe { &*call.n };
+                    call.ret = Some(self.0.bind_new_context(n));
+                    Ok(true)
+                }
+                "destroy" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextDestroyCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.destroy());
+                    Ok(true)
+                }
+                "list" => {
+                    let Some(call) = call.downcast_mut::<__NamingContextListCall>() else {
+                        return Ok(false);
+                    };
+                    let Some(how_many) = call.how_many.take() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.list(how_many));
+                    Ok(true)
+                }
+                _ => Ok(false),
             }
         }
     }
