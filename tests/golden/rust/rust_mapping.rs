@@ -2,7 +2,7 @@
 //
 // This file is not covered by the license of rustorb-idl.
 
-const _: () = ::rustorb_core::idl::GENERATED_CODE_VERSION_1;
+const _: () = ::rustorb_core::idl::GENERATED_CODE_VERSION_2;
 
 /// IDL constant `GLOBAL_LIMIT`.
 pub const GLOBAL_LIMIT: i32 = 10;
