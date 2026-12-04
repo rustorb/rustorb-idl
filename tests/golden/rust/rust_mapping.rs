@@ -130,6 +130,23 @@ impl GlobalIface {
     /// `ping`.
     #[allow(clippy::type_complexity)]
     pub fn ping(&self, v: i32) -> Result<i32, ::rustorb_core::SystemException> {
+        let mut call = __GlobalIfacePingCall {
+            v: Some(v),
+            ret: None,
+        };
+        if self.0.call_typed("ping", &mut call).map_err(|e| {
+            ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+        })? {
+            return call.ret.take().unwrap_or_else(|| {
+                Err(::rustorb_core::SystemException::new(
+                    ::rustorb_core::SystemExceptionKind::INTERNAL,
+                    0,
+                    ::rustorb_core::CompletionStatus::Maybe,
+                ))
+            });
+        }
+        #[allow(clippy::unnecessary_literal_unwrap)]
+        let v = call.v.take().unwrap();
         let request = self.0.request("ping").args(|out| {
             <::rustorb_core::idl::Long as ::rustorb_core::idl::IdlType>::write(&v, out)?;
             Ok(())
@@ -157,6 +174,22 @@ impl GlobalIface {
         let ret = <::rustorb_core::idl::Long as ::rustorb_core::idl::IdlType>::read(&mut input)?;
         Ok(ret)
     }
+}
+
+/// The arguments and result of `GlobalIface::ping` for a call in the same process.
+///
+/// Only the generated stubs make one, with pointers to their own
+/// arguments; crate-private so that no other code can hand the
+/// skeleton a record whose pointers are not valid.
+#[doc(hidden)]
+#[allow(
+    non_camel_case_types,
+    missing_debug_implementations,
+    clippy::type_complexity
+)]
+pub(crate) struct __GlobalIfacePingCall {
+    pub(crate) v: Option<i32>,
+    pub(crate) ret: Option<Result<i32, ::rustorb_core::SystemException>>,
 }
 
 impl ::rustorb_core::idl::IdlType for GlobalIface {
@@ -256,6 +289,27 @@ impl<T: GlobalIfaceServant> ::rustorb_core::Servant for GlobalIfacePoa<T> {
                 Ok(())
             }
             _ => Err(::rustorb_core::idl::unknown_operation()),
+        }
+    }
+
+    #[allow(unused_variables)]
+    fn call_typed(
+        &self,
+        operation: &str,
+        call: &mut dyn ::std::any::Any,
+    ) -> Result<bool, ::rustorb_core::SystemException> {
+        match operation {
+            "ping" => {
+                let Some(call) = call.downcast_mut::<__GlobalIfacePingCall>() else {
+                    return Ok(false);
+                };
+                let Some(v) = call.v.take() else {
+                    return Ok(false);
+                };
+                call.ret = Some(self.0.ping(v));
+                Ok(true)
+            }
+            _ => Ok(false),
         }
     }
 }
@@ -1931,6 +1985,18 @@ pub mod rust_mapping {
         /// `_get_id`.
         #[allow(clippy::type_complexity)]
         pub fn id(&self) -> Result<i32, ::rustorb_core::SystemException> {
+            let mut call = __BaseIdCall { ret: None };
+            if self.0.call_typed("_get_id", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("_get_id");
             let reply = request
                 .invoke()
@@ -1958,6 +2024,18 @@ pub mod rust_mapping {
         /// `_get_label`.
         #[allow(clippy::type_complexity)]
         pub fn label(&self) -> Result<::std::string::String, ::rustorb_core::SystemException> {
+            let mut call = __BaseLabelCall { ret: None };
+            if self.0.call_typed("_get_label", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("_get_label");
             let reply = request
                 .invoke()
@@ -1987,6 +2065,21 @@ pub mod rust_mapping {
         /// `_set_label`.
         #[allow(clippy::type_complexity)]
         pub fn set_label(&self, value: &str) -> Result<(), ::rustorb_core::SystemException> {
+            let mut call = __BaseSetLabelCall {
+                value: value as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("_set_label", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("_set_label").args(|out| {
                 <::rustorb_core::idl::String as ::rustorb_core::idl::IdlType>::write(value, out)?;
                 Ok(())
@@ -2017,6 +2110,19 @@ pub mod rust_mapping {
         /// `base_op`.
         #[allow(clippy::type_complexity)]
         pub fn base_op(&self) -> Result<(), base::BaseOpError> {
+            let mut call = __BaseBaseOpCall { ret: None };
+            if self.0.call_typed("base_op", &mut call).map_err(|e| {
+                base::BaseOpError::from_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("base_op");
             request
                 .invoke()
@@ -2034,6 +2140,67 @@ pub mod rust_mapping {
                 .map_err(base::BaseOpError::from_exception)?;
             Ok(())
         }
+    }
+
+    /// The arguments and result of `Base::id` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __BaseIdCall {
+        pub(crate) ret: Option<Result<i32, ::rustorb_core::SystemException>>,
+    }
+
+    /// The arguments and result of `Base::label` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __BaseLabelCall {
+        pub(crate) ret: Option<Result<::std::string::String, ::rustorb_core::SystemException>>,
+    }
+
+    /// The arguments and result of `Base::set_label` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __BaseSetLabelCall {
+        pub(crate) value: *const str,
+        pub(crate) ret: Option<Result<(), ::rustorb_core::SystemException>>,
+    }
+
+    /// The arguments and result of `Base::base_op` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __BaseBaseOpCall {
+        pub(crate) ret: Option<Result<(), base::BaseOpError>>,
     }
 
     impl ::rustorb_core::idl::IdlType for Base {
@@ -2170,6 +2337,47 @@ pub mod rust_mapping {
                     Ok(())
                 }
                 _ => Err(::rustorb_core::idl::unknown_operation()),
+            }
+        }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "_get_id" => {
+                    let Some(call) = call.downcast_mut::<__BaseIdCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.id());
+                    Ok(true)
+                }
+                "_get_label" => {
+                    let Some(call) = call.downcast_mut::<__BaseLabelCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.label());
+                    Ok(true)
+                }
+                "_set_label" => {
+                    let Some(call) = call.downcast_mut::<__BaseSetLabelCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let value = unsafe { &*call.value };
+                    call.ret = Some(self.0.set_label(value));
+                    Ok(true)
+                }
+                "base_op" => {
+                    let Some(call) = call.downcast_mut::<__BaseBaseOpCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.base_op());
+                    Ok(true)
+                }
+                _ => Ok(false),
             }
         }
     }
@@ -2331,6 +2539,25 @@ pub mod rust_mapping {
             a: i32,
             b: &mut i32,
         ) -> Result<(i32, i32), derived::DerivedOpError> {
+            let mut call = __DerivedDerivedOpCall {
+                a: Some(a),
+                b: &mut *b as *mut _,
+                ret: None,
+            };
+            if self.0.call_typed("derived_op", &mut call).map_err(|e| {
+                derived::DerivedOpError::from_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
+            #[allow(clippy::unnecessary_literal_unwrap)]
+            let a = call.a.take().unwrap();
             let request = self.0.request("derived_op").args(|out| {
                 <::rustorb_core::idl::Long as ::rustorb_core::idl::IdlType>::write(&a, out)?;
                 <::rustorb_core::idl::Long as ::rustorb_core::idl::IdlType>::write(&*b, out)?;
@@ -2398,6 +2625,18 @@ pub mod rust_mapping {
         pub fn as_base(
             &self,
         ) -> Result<::std::option::Option<Base>, ::rustorb_core::SystemException> {
+            let mut call = __DerivedAsBaseCall { ret: None };
+            if self.0.call_typed("as_base", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("as_base");
             let reply = request
                 .invoke()
@@ -2425,6 +2664,18 @@ pub mod rust_mapping {
         /// `laters`.
         #[allow(clippy::type_complexity)]
         pub fn laters(&self) -> Result<base::LaterSeq, ::rustorb_core::SystemException> {
+            let mut call = __DerivedLatersCall { ret: None };
+            if self.0.call_typed("laters", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("laters");
             let reply = request
                 .invoke()
@@ -2456,6 +2707,22 @@ pub mod rust_mapping {
             r#match: &str,
             pair: &mut Pair,
         ) -> Result<::std::string::String, ::rustorb_core::SystemException> {
+            let mut call = __DerivedGetValueCall {
+                r#match: r#match as *const _,
+                pair: &mut *pair as *mut _,
+                ret: None,
+            };
+            if self.0.call_typed("getValue", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("getValue").args(|out| {
                 <::rustorb_core::idl::String as ::rustorb_core::idl::IdlType>::write(r#match, out)?;
                 <Pair as ::rustorb_core::idl::IdlType>::write(&*pair, out)?;
@@ -2564,6 +2831,18 @@ pub mod rust_mapping {
         /// `_get_id`.
         #[allow(clippy::type_complexity)]
         pub fn id(&self) -> Result<i32, ::rustorb_core::SystemException> {
+            let mut call = __BaseIdCall { ret: None };
+            if self.0.call_typed("_get_id", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("_get_id");
             let reply = request
                 .invoke()
@@ -2591,6 +2870,18 @@ pub mod rust_mapping {
         /// `_get_label`.
         #[allow(clippy::type_complexity)]
         pub fn label(&self) -> Result<::std::string::String, ::rustorb_core::SystemException> {
+            let mut call = __BaseLabelCall { ret: None };
+            if self.0.call_typed("_get_label", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("_get_label");
             let reply = request
                 .invoke()
@@ -2620,6 +2911,21 @@ pub mod rust_mapping {
         /// `_set_label`.
         #[allow(clippy::type_complexity)]
         pub fn set_label(&self, value: &str) -> Result<(), ::rustorb_core::SystemException> {
+            let mut call = __BaseSetLabelCall {
+                value: value as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("_set_label", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("_set_label").args(|out| {
                 <::rustorb_core::idl::String as ::rustorb_core::idl::IdlType>::write(value, out)?;
                 Ok(())
@@ -2650,6 +2956,19 @@ pub mod rust_mapping {
         /// `base_op`.
         #[allow(clippy::type_complexity)]
         pub fn base_op(&self) -> Result<(), base::BaseOpError> {
+            let mut call = __BaseBaseOpCall { ret: None };
+            if self.0.call_typed("base_op", &mut call).map_err(|e| {
+                base::BaseOpError::from_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("base_op");
             request
                 .invoke()
@@ -2667,6 +2986,71 @@ pub mod rust_mapping {
                 .map_err(base::BaseOpError::from_exception)?;
             Ok(())
         }
+    }
+
+    /// The arguments and result of `Derived::derived_op` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __DerivedDerivedOpCall {
+        pub(crate) a: Option<i32>,
+        pub(crate) b: *mut i32,
+        pub(crate) ret: Option<Result<(i32, i32), derived::DerivedOpError>>,
+    }
+
+    /// The arguments and result of `Derived::as_base` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __DerivedAsBaseCall {
+        pub(crate) ret:
+            Option<Result<::std::option::Option<Base>, ::rustorb_core::SystemException>>,
+    }
+
+    /// The arguments and result of `Derived::laters` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __DerivedLatersCall {
+        pub(crate) ret: Option<Result<base::LaterSeq, ::rustorb_core::SystemException>>,
+    }
+
+    /// The arguments and result of `Derived::get_value` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __DerivedGetValueCall {
+        pub(crate) r#match: *const str,
+        pub(crate) pair: *mut Pair,
+        pub(crate) ret: Option<Result<::std::string::String, ::rustorb_core::SystemException>>,
     }
 
     impl ::rustorb_core::idl::IdlType for Derived {
@@ -2899,6 +3283,84 @@ pub mod rust_mapping {
                 _ => Err(::rustorb_core::idl::unknown_operation()),
             }
         }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "derived_op" => {
+                    let Some(call) = call.downcast_mut::<__DerivedDerivedOpCall>() else {
+                        return Ok(false);
+                    };
+                    let Some(a) = call.a.take() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let b = unsafe { &mut *call.b };
+                    call.ret = Some(self.0.derived_op(a, b));
+                    Ok(true)
+                }
+                "as_base" => {
+                    let Some(call) = call.downcast_mut::<__DerivedAsBaseCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.as_base());
+                    Ok(true)
+                }
+                "laters" => {
+                    let Some(call) = call.downcast_mut::<__DerivedLatersCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.laters());
+                    Ok(true)
+                }
+                "getValue" => {
+                    let Some(call) = call.downcast_mut::<__DerivedGetValueCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let r#match = unsafe { &*call.r#match };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let pair = unsafe { &mut *call.pair };
+                    call.ret = Some(self.0.get_value(r#match, pair));
+                    Ok(true)
+                }
+                "_get_id" => {
+                    let Some(call) = call.downcast_mut::<__BaseIdCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.id());
+                    Ok(true)
+                }
+                "_get_label" => {
+                    let Some(call) = call.downcast_mut::<__BaseLabelCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.label());
+                    Ok(true)
+                }
+                "_set_label" => {
+                    let Some(call) = call.downcast_mut::<__BaseSetLabelCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let value = unsafe { &*call.value };
+                    call.ret = Some(self.0.set_label(value));
+                    Ok(true)
+                }
+                "base_op" => {
+                    let Some(call) = call.downcast_mut::<__BaseBaseOpCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.base_op());
+                    Ok(true)
+                }
+                _ => Ok(false),
+            }
+        }
     }
 
     /// A reference to an object of the IDL interface `RustMapping::Other`.
@@ -2952,6 +3414,18 @@ pub mod rust_mapping {
         /// `other_op`.
         #[allow(clippy::type_complexity)]
         pub fn other_op(&self) -> Result<(), ::rustorb_core::SystemException> {
+            let mut call = __OtherOtherOpCall { ret: None };
+            if self.0.call_typed("other_op", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("other_op");
             request
                 .invoke()
@@ -2969,6 +3443,21 @@ pub mod rust_mapping {
                 .map_err(::rustorb_core::idl::system_exception)?;
             Ok(())
         }
+    }
+
+    /// The arguments and result of `Other::other_op` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __OtherOtherOpCall {
+        pub(crate) ret: Option<Result<(), ::rustorb_core::SystemException>>,
     }
 
     impl ::rustorb_core::idl::IdlType for Other {
@@ -3070,6 +3559,24 @@ pub mod rust_mapping {
                 _ => Err(::rustorb_core::idl::unknown_operation()),
             }
         }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "other_op" => {
+                    let Some(call) = call.downcast_mut::<__OtherOtherOpCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.other_op());
+                    Ok(true)
+                }
+                _ => Ok(false),
+            }
+        }
     }
 
     /// A reference to an object of the IDL interface `RustMapping::Multi`.
@@ -3144,6 +3651,21 @@ pub mod rust_mapping {
             &self,
             info: &base::BaseInfo,
         ) -> Result<(), ::rustorb_core::SystemException> {
+            let mut call = __MultiMultiOpCall {
+                info: info as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("multi_op", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("multi_op").args(|out| {
                 <base::BaseInfo as ::rustorb_core::idl::IdlType>::write(info, out)?;
                 Ok(())
@@ -3178,6 +3700,25 @@ pub mod rust_mapping {
             a: i32,
             b: &mut i32,
         ) -> Result<(i32, i32), derived::DerivedOpError> {
+            let mut call = __DerivedDerivedOpCall {
+                a: Some(a),
+                b: &mut *b as *mut _,
+                ret: None,
+            };
+            if self.0.call_typed("derived_op", &mut call).map_err(|e| {
+                derived::DerivedOpError::from_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
+            #[allow(clippy::unnecessary_literal_unwrap)]
+            let a = call.a.take().unwrap();
             let request = self.0.request("derived_op").args(|out| {
                 <::rustorb_core::idl::Long as ::rustorb_core::idl::IdlType>::write(&a, out)?;
                 <::rustorb_core::idl::Long as ::rustorb_core::idl::IdlType>::write(&*b, out)?;
@@ -3245,6 +3786,18 @@ pub mod rust_mapping {
         pub fn as_base(
             &self,
         ) -> Result<::std::option::Option<Base>, ::rustorb_core::SystemException> {
+            let mut call = __DerivedAsBaseCall { ret: None };
+            if self.0.call_typed("as_base", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("as_base");
             let reply = request
                 .invoke()
@@ -3272,6 +3825,18 @@ pub mod rust_mapping {
         /// `laters`.
         #[allow(clippy::type_complexity)]
         pub fn laters(&self) -> Result<base::LaterSeq, ::rustorb_core::SystemException> {
+            let mut call = __DerivedLatersCall { ret: None };
+            if self.0.call_typed("laters", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("laters");
             let reply = request
                 .invoke()
@@ -3303,6 +3868,22 @@ pub mod rust_mapping {
             r#match: &str,
             pair: &mut Pair,
         ) -> Result<::std::string::String, ::rustorb_core::SystemException> {
+            let mut call = __DerivedGetValueCall {
+                r#match: r#match as *const _,
+                pair: &mut *pair as *mut _,
+                ret: None,
+            };
+            if self.0.call_typed("getValue", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("getValue").args(|out| {
                 <::rustorb_core::idl::String as ::rustorb_core::idl::IdlType>::write(r#match, out)?;
                 <Pair as ::rustorb_core::idl::IdlType>::write(&*pair, out)?;
@@ -3411,6 +3992,18 @@ pub mod rust_mapping {
         /// `other_op`.
         #[allow(clippy::type_complexity)]
         pub fn other_op(&self) -> Result<(), ::rustorb_core::SystemException> {
+            let mut call = __OtherOtherOpCall { ret: None };
+            if self.0.call_typed("other_op", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("other_op");
             request
                 .invoke()
@@ -3432,6 +4025,18 @@ pub mod rust_mapping {
         /// `_get_id`.
         #[allow(clippy::type_complexity)]
         pub fn id(&self) -> Result<i32, ::rustorb_core::SystemException> {
+            let mut call = __BaseIdCall { ret: None };
+            if self.0.call_typed("_get_id", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("_get_id");
             let reply = request
                 .invoke()
@@ -3459,6 +4064,18 @@ pub mod rust_mapping {
         /// `_get_label`.
         #[allow(clippy::type_complexity)]
         pub fn label(&self) -> Result<::std::string::String, ::rustorb_core::SystemException> {
+            let mut call = __BaseLabelCall { ret: None };
+            if self.0.call_typed("_get_label", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("_get_label");
             let reply = request
                 .invoke()
@@ -3488,6 +4105,21 @@ pub mod rust_mapping {
         /// `_set_label`.
         #[allow(clippy::type_complexity)]
         pub fn set_label(&self, value: &str) -> Result<(), ::rustorb_core::SystemException> {
+            let mut call = __BaseSetLabelCall {
+                value: value as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("_set_label", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("_set_label").args(|out| {
                 <::rustorb_core::idl::String as ::rustorb_core::idl::IdlType>::write(value, out)?;
                 Ok(())
@@ -3518,6 +4150,19 @@ pub mod rust_mapping {
         /// `base_op`.
         #[allow(clippy::type_complexity)]
         pub fn base_op(&self) -> Result<(), base::BaseOpError> {
+            let mut call = __BaseBaseOpCall { ret: None };
+            if self.0.call_typed("base_op", &mut call).map_err(|e| {
+                base::BaseOpError::from_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("base_op");
             request
                 .invoke()
@@ -3535,6 +4180,22 @@ pub mod rust_mapping {
                 .map_err(base::BaseOpError::from_exception)?;
             Ok(())
         }
+    }
+
+    /// The arguments and result of `Multi::multi_op` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __MultiMultiOpCall {
+        pub(crate) info: *const base::BaseInfo,
+        pub(crate) ret: Option<Result<(), ::rustorb_core::SystemException>>,
     }
 
     impl ::rustorb_core::idl::IdlType for Multi {
@@ -3743,6 +4404,100 @@ pub mod rust_mapping {
                 _ => Err(::rustorb_core::idl::unknown_operation()),
             }
         }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "multi_op" => {
+                    let Some(call) = call.downcast_mut::<__MultiMultiOpCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let info = unsafe { &*call.info };
+                    call.ret = Some(self.0.multi_op(info));
+                    Ok(true)
+                }
+                "derived_op" => {
+                    let Some(call) = call.downcast_mut::<__DerivedDerivedOpCall>() else {
+                        return Ok(false);
+                    };
+                    let Some(a) = call.a.take() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let b = unsafe { &mut *call.b };
+                    call.ret = Some(self.0.derived_op(a, b));
+                    Ok(true)
+                }
+                "as_base" => {
+                    let Some(call) = call.downcast_mut::<__DerivedAsBaseCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.as_base());
+                    Ok(true)
+                }
+                "laters" => {
+                    let Some(call) = call.downcast_mut::<__DerivedLatersCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.laters());
+                    Ok(true)
+                }
+                "getValue" => {
+                    let Some(call) = call.downcast_mut::<__DerivedGetValueCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let r#match = unsafe { &*call.r#match };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let pair = unsafe { &mut *call.pair };
+                    call.ret = Some(self.0.get_value(r#match, pair));
+                    Ok(true)
+                }
+                "other_op" => {
+                    let Some(call) = call.downcast_mut::<__OtherOtherOpCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.other_op());
+                    Ok(true)
+                }
+                "_get_id" => {
+                    let Some(call) = call.downcast_mut::<__BaseIdCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.id());
+                    Ok(true)
+                }
+                "_get_label" => {
+                    let Some(call) = call.downcast_mut::<__BaseLabelCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.label());
+                    Ok(true)
+                }
+                "_set_label" => {
+                    let Some(call) = call.downcast_mut::<__BaseSetLabelCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let value = unsafe { &*call.value };
+                    call.ret = Some(self.0.set_label(value));
+                    Ok(true)
+                }
+                "base_op" => {
+                    let Some(call) = call.downcast_mut::<__BaseBaseOpCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.base_op());
+                    Ok(true)
+                }
+                _ => Ok(false),
+            }
+        }
     }
 
     /// A reference to an object of the IDL interface `RustMapping::Later`.
@@ -3798,6 +4553,18 @@ pub mod rust_mapping {
         pub fn next(
             &self,
         ) -> Result<::std::option::Option<Later>, ::rustorb_core::SystemException> {
+            let mut call = __LaterNextCall { ret: None };
+            if self.0.call_typed("next", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("next");
             let reply = request
                 .invoke()
@@ -3821,6 +4588,22 @@ pub mod rust_mapping {
             let ret = <Later as ::rustorb_core::idl::IdlType>::read(&mut input)?;
             Ok(ret)
         }
+    }
+
+    /// The arguments and result of `Later::next` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __LaterNextCall {
+        pub(crate) ret:
+            Option<Result<::std::option::Option<Later>, ::rustorb_core::SystemException>>,
     }
 
     impl ::rustorb_core::idl::IdlType for Later {
@@ -3922,6 +4705,24 @@ pub mod rust_mapping {
                     Ok(())
                 }
                 _ => Err(::rustorb_core::idl::unknown_operation()),
+            }
+        }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "next" => {
+                    let Some(call) = call.downcast_mut::<__LaterNextCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.next());
+                    Ok(true)
+                }
+                _ => Ok(false),
             }
         }
     }
@@ -4801,6 +5602,18 @@ pub mod rust_mapping {
         /// `reading`.
         #[allow(clippy::type_complexity)]
         pub fn reading(&self) -> Result<i32, ::rustorb_core::SystemException> {
+            let mut call = __MeterReadingCall { ret: None };
+            if self.0.call_typed("reading", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("reading");
             let reply = request
                 .invoke()
@@ -4824,6 +5637,21 @@ pub mod rust_mapping {
                 <::rustorb_core::idl::Long as ::rustorb_core::idl::IdlType>::read(&mut input)?;
             Ok(ret)
         }
+    }
+
+    /// The arguments and result of `Meter::reading` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __MeterReadingCall {
+        pub(crate) ret: Option<Result<i32, ::rustorb_core::SystemException>>,
     }
 
     impl ::rustorb_core::idl::IdlType for Meter {
@@ -4927,6 +5755,24 @@ pub mod rust_mapping {
                     Ok(())
                 }
                 _ => Err(::rustorb_core::idl::unknown_operation()),
+            }
+        }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "reading" => {
+                    let Some(call) = call.downcast_mut::<__MeterReadingCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.reading());
+                    Ok(true)
+                }
+                _ => Ok(false),
             }
         }
     }
@@ -5300,6 +6146,21 @@ pub mod rust_mapping {
             &self,
             d: &Drawing,
         ) -> Result<Drawing, ::rustorb_core::SystemException> {
+            let mut call = __CanvasEchoDrawingCall {
+                d: d as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("echo_drawing", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("echo_drawing").args(|out| {
                 <Drawing as ::rustorb_core::idl::IdlType>::write(d, out)?;
                 Ok(())
@@ -5482,6 +6343,22 @@ pub mod rust_mapping {
         }
     }
 
+    /// The arguments and result of `Canvas::echo_drawing` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __CanvasEchoDrawingCall {
+        pub(crate) d: *const Drawing,
+        pub(crate) ret: Option<Result<Drawing, ::rustorb_core::SystemException>>,
+    }
+
     impl ::rustorb_core::idl::IdlType for Canvas {
         type Rust = Option<Canvas>;
         type Borrowed = Option<Canvas>;
@@ -5653,6 +6530,41 @@ pub mod rust_mapping {
                 _ => Err(::rustorb_core::idl::unknown_operation()),
             }
         }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "echo_drawing" => {
+                    let Some(call) = call.downcast_mut::<__CanvasEchoDrawingCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let d = unsafe { &*call.d };
+                    call.ret = Some(self.0.echo_drawing(d));
+                    Ok(true)
+                }
+                _ => Ok(false),
+            }
+        }
+    }
+
+    /// The arguments and result of `Labeled::label_of` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __LabeledLabelOfCall {
+        pub(crate) ret: Option<Result<::std::string::String, ::rustorb_core::SystemException>>,
     }
 
     /// The IDL abstract interface `RustMapping::Labeled`.
@@ -5890,6 +6802,53 @@ pub mod rust_mapping {
         }
 
         impl ::std::error::Error for RetitleError {}
+    }
+
+    /// The arguments and result of `Titled::rank` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __TitledRankCall {
+        pub(crate) ret: Option<Result<i32, ::rustorb_core::SystemException>>,
+    }
+
+    /// The arguments and result of `Titled::set_rank` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __TitledSetRankCall {
+        pub(crate) value: Option<i32>,
+        pub(crate) ret: Option<Result<(), ::rustorb_core::SystemException>>,
+    }
+
+    /// The arguments and result of `Titled::retitle` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __TitledRetitleCall {
+        pub(crate) title: *mut ::std::string::String,
+        pub(crate) ret: Option<Result<(), titled::RetitleError>>,
     }
 
     /// The IDL abstract interface `RustMapping::Titled`.
@@ -6265,6 +7224,18 @@ pub mod rust_mapping {
         /// `pages`.
         #[allow(clippy::type_complexity)]
         pub fn pages(&self) -> Result<i32, ::rustorb_core::SystemException> {
+            let mut call = __BookPagesCall { ret: None };
+            if self.0.call_typed("pages", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("pages");
             let reply = request
                 .invoke()
@@ -6292,6 +7263,18 @@ pub mod rust_mapping {
         /// `_get_rank`.
         #[allow(clippy::type_complexity)]
         pub fn rank(&self) -> Result<i32, ::rustorb_core::SystemException> {
+            let mut call = __TitledRankCall { ret: None };
+            if self.0.call_typed("_get_rank", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("_get_rank");
             let reply = request
                 .invoke()
@@ -6319,6 +7302,23 @@ pub mod rust_mapping {
         /// `_set_rank`.
         #[allow(clippy::type_complexity)]
         pub fn set_rank(&self, value: i32) -> Result<(), ::rustorb_core::SystemException> {
+            let mut call = __TitledSetRankCall {
+                value: Some(value),
+                ret: None,
+            };
+            if self.0.call_typed("_set_rank", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
+            #[allow(clippy::unnecessary_literal_unwrap)]
+            let value = call.value.take().unwrap();
             let request = self.0.request("_set_rank").args(|out| {
                 <::rustorb_core::idl::Long as ::rustorb_core::idl::IdlType>::write(&value, out)?;
                 Ok(())
@@ -6352,6 +7352,22 @@ pub mod rust_mapping {
             &self,
             title: &mut ::std::string::String,
         ) -> Result<(), titled::RetitleError> {
+            let mut call = __TitledRetitleCall {
+                title: &mut *title as *mut _,
+                ret: None,
+            };
+            if self.0.call_typed("retitle", &mut call).map_err(|e| {
+                titled::RetitleError::from_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    )
+                    .into())
+                });
+            }
             let request = self.0.request("retitle").args(|out| {
                 <::rustorb_core::idl::String as ::rustorb_core::idl::IdlType>::write(&*title, out)?;
                 Ok(())
@@ -6388,6 +7404,18 @@ pub mod rust_mapping {
         /// `label_of`.
         #[allow(clippy::type_complexity)]
         pub fn label_of(&self) -> Result<::std::string::String, ::rustorb_core::SystemException> {
+            let mut call = __LabeledLabelOfCall { ret: None };
+            if self.0.call_typed("label_of", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("label_of");
             let reply = request
                 .invoke()
@@ -6413,6 +7441,21 @@ pub mod rust_mapping {
                 <::rustorb_core::idl::String as ::rustorb_core::idl::IdlType>::read(&mut input)?;
             Ok(ret)
         }
+    }
+
+    /// The arguments and result of `Book::pages` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __BookPagesCall {
+        pub(crate) ret: Option<Result<i32, ::rustorb_core::SystemException>>,
     }
 
     impl ::rustorb_core::idl::IdlType for Book {
@@ -6556,6 +7599,57 @@ pub mod rust_mapping {
                     Ok(())
                 }
                 _ => Err(::rustorb_core::idl::unknown_operation()),
+            }
+        }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "pages" => {
+                    let Some(call) = call.downcast_mut::<__BookPagesCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.pages());
+                    Ok(true)
+                }
+                "_get_rank" => {
+                    let Some(call) = call.downcast_mut::<__TitledRankCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.rank());
+                    Ok(true)
+                }
+                "_set_rank" => {
+                    let Some(call) = call.downcast_mut::<__TitledSetRankCall>() else {
+                        return Ok(false);
+                    };
+                    let Some(value) = call.value.take() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.set_rank(value));
+                    Ok(true)
+                }
+                "retitle" => {
+                    let Some(call) = call.downcast_mut::<__TitledRetitleCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let title = unsafe { &mut *call.title };
+                    call.ret = Some(self.0.retitle(title));
+                    Ok(true)
+                }
+                "label_of" => {
+                    let Some(call) = call.downcast_mut::<__LabeledLabelOfCall>() else {
+                        return Ok(false);
+                    };
+                    call.ret = Some(self.0.label_of());
+                    Ok(true)
+                }
+                _ => Ok(false),
             }
         }
     }
@@ -6945,6 +8039,25 @@ pub mod rust_mapping {
             &self,
             p: &TitledPair,
         ) -> Result<TitledPair, ::rustorb_core::SystemException> {
+            let mut call = __ShelfEchoTitledPairCall {
+                p: p as *const _,
+                ret: None,
+            };
+            if self
+                .0
+                .call_typed("echo_titled_pair", &mut call)
+                .map_err(|e| {
+                    ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+                })?
+            {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("echo_titled_pair").args(|out| {
                 <TitledPair as ::rustorb_core::idl::IdlType>::write(p, out)?;
                 Ok(())
@@ -7021,6 +8134,21 @@ pub mod rust_mapping {
             &self,
             title: &str,
         ) -> Result<::std::option::Option<Book>, ::rustorb_core::SystemException> {
+            let mut call = __ShelfMakeBookCall {
+                title: title as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("make_book", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("make_book").args(|out| {
                 <::rustorb_core::idl::String as ::rustorb_core::idl::IdlType>::write(title, out)?;
                 Ok(())
@@ -7051,6 +8179,39 @@ pub mod rust_mapping {
             let ret = <Book as ::rustorb_core::idl::IdlType>::read(&mut input)?;
             Ok(ret)
         }
+    }
+
+    /// The arguments and result of `Shelf::echo_titled_pair` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __ShelfEchoTitledPairCall {
+        pub(crate) p: *const TitledPair,
+        pub(crate) ret: Option<Result<TitledPair, ::rustorb_core::SystemException>>,
+    }
+
+    /// The arguments and result of `Shelf::make_book` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __ShelfMakeBookCall {
+        pub(crate) title: *const str,
+        pub(crate) ret:
+            Option<Result<::std::option::Option<Book>, ::rustorb_core::SystemException>>,
     }
 
     impl ::rustorb_core::idl::IdlType for Shelf {
@@ -7201,6 +8362,35 @@ pub mod rust_mapping {
                     Ok(())
                 }
                 _ => Err(::rustorb_core::idl::unknown_operation()),
+            }
+        }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "echo_titled_pair" => {
+                    let Some(call) = call.downcast_mut::<__ShelfEchoTitledPairCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let p = unsafe { &*call.p };
+                    call.ret = Some(self.0.echo_titled_pair(p));
+                    Ok(true)
+                }
+                "make_book" => {
+                    let Some(call) = call.downcast_mut::<__ShelfMakeBookCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let title = unsafe { &*call.title };
+                    call.ret = Some(self.0.make_book(title));
+                    Ok(true)
+                }
+                _ => Ok(false),
             }
         }
     }
@@ -8195,6 +9385,21 @@ pub mod rust_mapping {
             &self,
             ps: &[::std::option::Option<Priced>],
         ) -> Result<f64, ::rustorb_core::SystemException> {
+            let mut call = __ShopTotalCall {
+                ps: ps as *const _,
+                ret: None,
+            };
+            if self.0.call_typed("total", &mut call).map_err(|e| {
+                ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+            })? {
+                return call.ret.take().unwrap_or_else(|| {
+                    Err(::rustorb_core::SystemException::new(
+                        ::rustorb_core::SystemExceptionKind::INTERNAL,
+                        0,
+                        ::rustorb_core::CompletionStatus::Maybe,
+                    ))
+                });
+            }
             let request = self.0.request("total").args(|out| {
                 <alias::PricedSeq as ::rustorb_core::idl::IdlType>::write(ps, out)?;
                 Ok(())
@@ -8227,6 +9432,22 @@ pub mod rust_mapping {
                 <::rustorb_core::idl::Double as ::rustorb_core::idl::IdlType>::read(&mut input)?;
             Ok(ret)
         }
+    }
+
+    /// The arguments and result of `Shop::total` for a call in the same process.
+    ///
+    /// Only the generated stubs make one, with pointers to their own
+    /// arguments; crate-private so that no other code can hand the
+    /// skeleton a record whose pointers are not valid.
+    #[doc(hidden)]
+    #[allow(
+        non_camel_case_types,
+        missing_debug_implementations,
+        clippy::type_complexity
+    )]
+    pub(crate) struct __ShopTotalCall {
+        pub(crate) ps: *const [::std::option::Option<Priced>],
+        pub(crate) ret: Option<Result<f64, ::rustorb_core::SystemException>>,
     }
 
     impl ::rustorb_core::idl::IdlType for Shop {
@@ -8348,6 +9569,26 @@ pub mod rust_mapping {
                     Ok(())
                 }
                 _ => Err(::rustorb_core::idl::unknown_operation()),
+            }
+        }
+
+        #[allow(unused_variables)]
+        fn call_typed(
+            &self,
+            operation: &str,
+            call: &mut dyn ::std::any::Any,
+        ) -> Result<bool, ::rustorb_core::SystemException> {
+            match operation {
+                "total" => {
+                    let Some(call) = call.downcast_mut::<__ShopTotalCall>() else {
+                        return Ok(false);
+                    };
+                    // SAFETY: the stub's argument, alive while it waits for this call.
+                    let ps = unsafe { &*call.ps };
+                    call.ret = Some(self.0.total(ps));
+                    Ok(true)
+                }
+                _ => Ok(false),
             }
         }
     }
@@ -8482,6 +9723,18 @@ pub mod rust_mapping {
             /// `get`.
             #[allow(clippy::type_complexity)]
             pub fn get(&self) -> Result<InnerStruct, ::rustorb_core::SystemException> {
+                let mut call = __InnerIfaceGetCall { ret: None };
+                if self.0.call_typed("get", &mut call).map_err(|e| {
+                    ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+                })? {
+                    return call.ret.take().unwrap_or_else(|| {
+                        Err(::rustorb_core::SystemException::new(
+                            ::rustorb_core::SystemExceptionKind::INTERNAL,
+                            0,
+                            ::rustorb_core::CompletionStatus::Maybe,
+                        ))
+                    });
+                }
                 let request = self.0.request("get");
                 let reply = request
                     .invoke()
@@ -8507,6 +9760,18 @@ pub mod rust_mapping {
             /// `_get_id`.
             #[allow(clippy::type_complexity)]
             pub fn id(&self) -> Result<i32, ::rustorb_core::SystemException> {
+                let mut call = super::__BaseIdCall { ret: None };
+                if self.0.call_typed("_get_id", &mut call).map_err(|e| {
+                    ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+                })? {
+                    return call.ret.take().unwrap_or_else(|| {
+                        Err(::rustorb_core::SystemException::new(
+                            ::rustorb_core::SystemExceptionKind::INTERNAL,
+                            0,
+                            ::rustorb_core::CompletionStatus::Maybe,
+                        ))
+                    });
+                }
                 let request = self.0.request("_get_id");
                 let reply = request
                     .invoke()
@@ -8534,6 +9799,18 @@ pub mod rust_mapping {
             /// `_get_label`.
             #[allow(clippy::type_complexity)]
             pub fn label(&self) -> Result<::std::string::String, ::rustorb_core::SystemException> {
+                let mut call = super::__BaseLabelCall { ret: None };
+                if self.0.call_typed("_get_label", &mut call).map_err(|e| {
+                    ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+                })? {
+                    return call.ret.take().unwrap_or_else(|| {
+                        Err(::rustorb_core::SystemException::new(
+                            ::rustorb_core::SystemExceptionKind::INTERNAL,
+                            0,
+                            ::rustorb_core::CompletionStatus::Maybe,
+                        ))
+                    });
+                }
                 let request = self.0.request("_get_label");
                 let reply = request
                     .invoke()
@@ -8565,6 +9842,21 @@ pub mod rust_mapping {
             /// `_set_label`.
             #[allow(clippy::type_complexity)]
             pub fn set_label(&self, value: &str) -> Result<(), ::rustorb_core::SystemException> {
+                let mut call = super::__BaseSetLabelCall {
+                    value: value as *const _,
+                    ret: None,
+                };
+                if self.0.call_typed("_set_label", &mut call).map_err(|e| {
+                    ::rustorb_core::idl::system_exception(::rustorb_core::Exception::System(e))
+                })? {
+                    return call.ret.take().unwrap_or_else(|| {
+                        Err(::rustorb_core::SystemException::new(
+                            ::rustorb_core::SystemExceptionKind::INTERNAL,
+                            0,
+                            ::rustorb_core::CompletionStatus::Maybe,
+                        ))
+                    });
+                }
                 let request = self.0.request("_set_label").args(|out| {
                     <::rustorb_core::idl::String as ::rustorb_core::idl::IdlType>::write(
                         value, out,
@@ -8599,6 +9891,19 @@ pub mod rust_mapping {
             /// `base_op`.
             #[allow(clippy::type_complexity)]
             pub fn base_op(&self) -> Result<(), super::base::BaseOpError> {
+                let mut call = super::__BaseBaseOpCall { ret: None };
+                if self.0.call_typed("base_op", &mut call).map_err(|e| {
+                    super::base::BaseOpError::from_exception(::rustorb_core::Exception::System(e))
+                })? {
+                    return call.ret.take().unwrap_or_else(|| {
+                        Err(::rustorb_core::SystemException::new(
+                            ::rustorb_core::SystemExceptionKind::INTERNAL,
+                            0,
+                            ::rustorb_core::CompletionStatus::Maybe,
+                        )
+                        .into())
+                    });
+                }
                 let request = self.0.request("base_op");
                 request
                     .invoke()
@@ -8616,6 +9921,21 @@ pub mod rust_mapping {
                     .map_err(super::base::BaseOpError::from_exception)?;
                 Ok(())
             }
+        }
+
+        /// The arguments and result of `InnerIface::get` for a call in the same process.
+        ///
+        /// Only the generated stubs make one, with pointers to their own
+        /// arguments; crate-private so that no other code can hand the
+        /// skeleton a record whose pointers are not valid.
+        #[doc(hidden)]
+        #[allow(
+            non_camel_case_types,
+            missing_debug_implementations,
+            clippy::type_complexity
+        )]
+        pub(crate) struct __InnerIfaceGetCall {
+            pub(crate) ret: Option<Result<InnerStruct, ::rustorb_core::SystemException>>,
         }
 
         impl ::rustorb_core::idl::IdlType for InnerIface {
@@ -8753,6 +10073,54 @@ pub mod rust_mapping {
                         Ok(())
                     }
                     _ => Err(::rustorb_core::idl::unknown_operation()),
+                }
+            }
+
+            #[allow(unused_variables)]
+            fn call_typed(
+                &self,
+                operation: &str,
+                call: &mut dyn ::std::any::Any,
+            ) -> Result<bool, ::rustorb_core::SystemException> {
+                match operation {
+                    "get" => {
+                        let Some(call) = call.downcast_mut::<__InnerIfaceGetCall>() else {
+                            return Ok(false);
+                        };
+                        call.ret = Some(self.0.get());
+                        Ok(true)
+                    }
+                    "_get_id" => {
+                        let Some(call) = call.downcast_mut::<super::__BaseIdCall>() else {
+                            return Ok(false);
+                        };
+                        call.ret = Some(self.0.id());
+                        Ok(true)
+                    }
+                    "_get_label" => {
+                        let Some(call) = call.downcast_mut::<super::__BaseLabelCall>() else {
+                            return Ok(false);
+                        };
+                        call.ret = Some(self.0.label());
+                        Ok(true)
+                    }
+                    "_set_label" => {
+                        let Some(call) = call.downcast_mut::<super::__BaseSetLabelCall>() else {
+                            return Ok(false);
+                        };
+                        // SAFETY: the stub's argument, alive while it waits for this call.
+                        let value = unsafe { &*call.value };
+                        call.ret = Some(self.0.set_label(value));
+                        Ok(true)
+                    }
+                    "base_op" => {
+                        let Some(call) = call.downcast_mut::<super::__BaseBaseOpCall>() else {
+                            return Ok(false);
+                        };
+                        call.ret = Some(self.0.base_op());
+                        Ok(true)
+                    }
+                    _ => Ok(false),
                 }
             }
         }

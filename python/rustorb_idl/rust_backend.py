@@ -2129,12 +2129,14 @@ class RustBackend(DdsMixin, RpcMixin):
         w("}")
         for op in all_ops:
             w()
-            self.stub_method(w, cur, *op)
+            self.stub_method(w, cur, *op, typed=True)
             w()
             self.stub_method(w, cur, *op, asynchronous=True)
         w.dedent()
         w("}")
         w()
+        for op in own_ops:
+            self.typed_record(w, cur, *op, node)
         self.idl_type(
             w,
             node,
@@ -2233,6 +2235,23 @@ class RustBackend(DdsMixin, RpcMixin):
         w("}")
         w.dedent()
         w("}")
+        w()
+        w("#[allow(unused_variables)]")
+        w("fn call_typed(")
+        w("    &self,")
+        w("    operation: &str,")
+        w("    call: &mut dyn ::std::any::Any,")
+        w(") -> Result<bool, %s::SystemException> {" % R)
+        w.indent()
+        w("match operation {")
+        w.indent()
+        for op in all_ops:
+            self.typed_arm(w, cur, *op)
+        w("_ => Ok(false),")
+        w.dedent()
+        w("}")
+        w.dedent()
+        w("}")
         w.dedent()
         w("}")
         w()
@@ -2323,6 +2342,10 @@ class RustBackend(DdsMixin, RpcMixin):
                     node,
                 )
         self.nested(w, node, cur, extra=self.own_errors(node, own_ops))
+        # The call records of its operations, for the concrete interfaces
+        # derived from it.
+        for op in own_ops:
+            self.typed_record(w, cur, *op, node)
 
         # The enum.
         self.doc(w, node, "The IDL abstract interface")
@@ -2539,7 +2562,7 @@ class RustBackend(DdsMixin, RpcMixin):
         w()
 
     def stub_method(self, w, cur, opname, method, ret, params, excs, oneway, d, owner,
-                    asynchronous=False, enum=None):
+                    asynchronous=False, enum=None, typed=False):
         """The stub method of an operation; with ``asynchronous``, its
         ``_async`` version on the core's async API (docs/async-api.md).
         With ``enum`` (the Rust name of an abstract interface), the method
@@ -2567,6 +2590,33 @@ class RustBackend(DdsMixin, RpcMixin):
             w("    %s::Value(v) => return v.ops().%s(%s)," % (enum, self.method_name(opname, method), ", ".join(names)))
             w("};")
             recv = "obj"
+        record = None
+        if typed and not asynchronous and enum is None:
+            record = self.typed_fields(cur, opname, method, ret, params, excs, oneway, d, owner)
+        if record is not None:
+            rname, fields = record
+            conv0 = ("%s::from_exception" % err) if excs else ("%s::system_exception" % I)
+            # In the same process, the servant runs with these values as
+            # they are (docs/typed-local-calls.md in rustorb).
+            init = []
+            for pn, kind, _ in fields:
+                if kind == "ref":
+                    init.append("%s: %s as *const _" % (pn, pn))
+                elif kind == "mut":
+                    init.append("%s: &mut *%s as *mut _" % (pn, pn))
+                else:
+                    init.append("%s: Some(%s)" % (pn, pn))
+            init.append("ret: None")
+            w("let mut call = %s { %s };" % (rname, ", ".join(init)))
+            w('if %s.call_typed("%s", &mut call).map_err(|e| %s(%s::Exception::System(e)))? {'
+              % (recv, opname, conv0, R))
+            w("    return call.ret.take().unwrap_or_else(|| Err(%s::SystemException::new(%s::SystemExceptionKind::INTERNAL, 0, %s::CompletionStatus::Maybe)%s));"
+              % (R, R, R, ".into()" if excs else ""))
+            w("}")
+            for pn, kind, _ in fields:
+                if kind == "val":
+                    w("#[allow(clippy::unnecessary_literal_unwrap)]")
+                    w("let %s = call.%s.take().unwrap();" % (pn, pn))
         ins = [(p, t, dr) for p, t, dr in params if dr in ("in", "inout")]
         req = '%s.request%s("%s")' % (recv, "_async" if asynchronous else "", opname)
         wait = ".await" if asynchronous else ""
@@ -2614,6 +2664,97 @@ class RustBackend(DdsMixin, RpcMixin):
             w("Ok(%s)" % results[0])
         else:
             w("Ok((%s))" % ", ".join(results))
+        w.dedent()
+        w("}")
+
+    def typed_fields(self, cur, opname, method, ret, params, excs, oneway, d, owner):
+        """``(record path, [(field, kind, type)])`` of the call record of an
+        operation for ``ObjectRef::call_typed``, kind "ref", "mut" or "val";
+        ``None`` for an operation that does not take one (oneway, an
+        argument type a record cannot hold, or an interface of an extern
+        module, whose code may not have records). The record is defined
+        next to the interface that defines the operation, so that a stub of
+        a base interface and the skeleton of a derived one agree on it."""
+        if oneway or self.extern_of(owner) is not None:
+            return None
+        m, args, rt = self.signature(opname, method, ret, params, excs, d, owner, cur)
+        fields = []
+        for a in args:
+            pn, t = a.split(": ", 1)
+            if "dyn " in t or "impl " in t or "'" in t:
+                return None
+            if t.startswith("&mut "):
+                fields.append((pn, "mut", t[len("&mut "):]))
+            elif t.startswith("&"):
+                fields.append((pn, "ref", t[1:]))
+            elif "&" in t:
+                # A value that borrows (`Option<&ObjectRef>`): not kept.
+                return None
+            else:
+                fields.append((pn, "val", t))
+        rname = "__%s%sCall" % (self.item_name(owner), camel(m))
+        return self.path_to(self.mod_path(owner), rname, cur), fields
+
+    def typed_record(self, w, cur, opname, method, ret, params, excs, oneway, d, owner):
+        """The call record of an operation (``typed_fields``), in the module
+        of the interface ``owner`` that defines it."""
+        record = self.typed_fields(cur, opname, method, ret, params, excs, oneway, d, owner)
+        if record is None:
+            return
+        iface = self.item_name(owner)
+        rname = record[0].split("::")[-1]
+        fields = record[1]
+        R = self.R
+        m, args, rt = self.signature(opname, method, ret, params, excs, d, owner, cur)
+        err = self.error_path(owner, opname, method, cur) if excs else R + "::SystemException"
+        w("/// The arguments and result of `%s::%s` for a call in the same process." % (iface, m))
+        w("///")
+        w("/// Only the generated stubs make one, with pointers to their own")
+        w("/// arguments; crate-private so that no other code can hand the")
+        w("/// skeleton a record whose pointers are not valid.")
+        w("#[doc(hidden)]")
+        w("#[allow(non_camel_case_types, missing_debug_implementations, clippy::type_complexity)]")
+        w("pub(crate) struct %s {" % rname)
+        w.indent()
+        for pn, kind, t in fields:
+            if kind == "ref":
+                w("pub(crate) %s: *const %s," % (pn, t))
+            elif kind == "mut":
+                w("pub(crate) %s: *mut %s," % (pn, t))
+            else:
+                w("pub(crate) %s: Option<%s>," % (pn, t))
+        w("pub(crate) ret: Option<Result<%s, %s>>," % (rt, err))
+        w.dedent()
+        w("}")
+        w()
+
+    def typed_arm(self, w, cur, opname, method, ret, params, excs, oneway, d, owner):
+        """The arm of ``Servant::call_typed`` for an operation."""
+        record = self.typed_fields(cur, opname, method, ret, params, excs, oneway, d, owner)
+        if record is None:
+            return
+        rname, fields = record
+        m = self.method_name(opname, method)
+        w('"%s" => {' % opname)
+        w.indent()
+        w("let Some(call) = call.downcast_mut::<%s>() else {" % rname)
+        w("    return Ok(false);")
+        w("};")
+        vals = []
+        for pn, kind, t in fields:
+            if kind == "ref":
+                w("// SAFETY: the stub's argument, alive while it waits for this call.")
+                w("let %s = unsafe { &*call.%s };" % (pn, pn))
+            elif kind == "mut":
+                w("// SAFETY: the stub's argument, alive while it waits for this call.")
+                w("let %s = unsafe { &mut *call.%s };" % (pn, pn))
+            else:
+                w("let Some(%s) = call.%s.take() else {" % (pn, pn))
+                w("    return Ok(false);")
+                w("};")
+            vals.append(pn)
+        w("call.ret = Some(self.0.%s(%s));" % (m, ", ".join(vals)))
+        w("Ok(true)")
         w.dedent()
         w("}")
 

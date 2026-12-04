@@ -6,6 +6,22 @@ rustorb/rustorb; see its CHANGELOG.md for them.
 
 ## [Unreleased]
 
+### Added
+
+- Rust: a call to a servant in the same process no longer goes through
+  CDR. For each two-way operation, the stub makes a call record with its
+  arguments (`in` arguments by pointer, valid only during the call) and
+  hands it to `ObjectRef::call_typed`; the skeleton's `Servant::call_typed`
+  calls the servant's method with them directly (rustorb/rustorb#210,
+  docs/typed-local-calls.md there). The record is defined next to the
+  interface that defines the operation, so calls through a base
+  interface's stub take this path too. Anything the core does not run this
+  way (another process, interceptors, a POA that does not allow it) takes
+  the usual request. Operations with an argument a record cannot hold
+  (one that borrows, such as an object reference `in` argument), oneway
+  operations and interfaces of `-Wbextern` modules keep the usual path.
+  Needs a rustorb-core with `ObjectRef::call_typed`.
+
 ## [0.6.0] - 2026-11-27
 
 ### Added
