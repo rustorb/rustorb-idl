@@ -6,6 +6,8 @@ rustorb/rustorb; see its CHANGELOG.md for them.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-04
+
 ### Added
 
 - Rust: a call to a servant in the same process no longer goes through
@@ -20,7 +22,8 @@ rustorb/rustorb; see its CHANGELOG.md for them.
   the usual request. Operations with an argument a record cannot hold
   (one that borrows, such as an object reference `in` argument), oneway
   operations and interfaces of `-Wbextern` modules keep the usual path.
-  Needs a rustorb-core with `ObjectRef::call_typed`.
+  Needs a rustorb-core with `ObjectRef::call_typed`: the generated CORBA
+  code now refers to `rustorb_core::idl::GENERATED_CODE_VERSION_2`.
 
 ## [0.6.0] - 2026-11-27
 

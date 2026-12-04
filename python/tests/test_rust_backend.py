@@ -67,7 +67,7 @@ class RustBackendTest(unittest.TestCase):
         )
         text = self.gen("interop_test.rs")
         self.assertIn("Do not edit", text)
-        self.assertIn("const _: () = ::rustorb_core::idl::GENERATED_CODE_VERSION_1;", text)
+        self.assertIn("const _: () = ::rustorb_core::idl::GENERATED_CODE_VERSION_2;", text)
         self.assertIn("pub mod interop_test {", text)
 
     def test_names(self):

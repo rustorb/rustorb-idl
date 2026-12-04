@@ -841,7 +841,7 @@ class RustBackend(DdsMixin, RpcMixin):
         w = Writer()
         w(HEADER % self.idl_name)
         if self.corba:
-            w("const _: () = %s::GENERATED_CODE_VERSION_1;" % self.I)
+            w("const _: () = %s::GENERATED_CODE_VERSION_2;" % self.I)
         if self.dds:
             w("const _: () = %s::GENERATED_CODE_VERSION_1;" % self.TS)
         if self.rpc:
