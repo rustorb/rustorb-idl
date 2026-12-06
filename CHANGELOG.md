@@ -6,6 +6,8 @@ rustorb/rustorb; see its CHANGELOG.md for them.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-06
+
 ### Added
 
 - `-bcxx`: the classic C++ mapping (OMG IDL to C++ mapping 1.3: `_var` /
