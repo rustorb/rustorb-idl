@@ -5,6 +5,9 @@ The options follow omniidl where they mean the same thing:
   -bpython          Python stubs and skeletons (standard Python mapping)
   -bc++11           C++ stubs and skeletons (IDL to C++11 mapping); also
                     -bcxx11
+  -bcxx             C++ stubs and skeletons (classic OMG IDL to C++ mapping
+                    1.3: _var / _ptr types, FooRC.h and FooRC.cc), on
+                    rustorb's classic C++ runtime (<rustorb/classic/CORBA.h>)
   -bjava            Java stubs and skeletons (IDL to Java mapping)
   -brust            Rust stubs and skeletons (docs/rust-mapping.md)
   -bcsharp          C# stubs and skeletons (IDL4 to C# mapping), for
@@ -75,6 +78,7 @@ import sys
 
 from . import __version__
 from . import c_backend
+from . import classic_backend
 from . import csharp_backend
 from . import cxx_backend
 from . import cxx_dds
@@ -101,7 +105,7 @@ def parse_args(argv):
         add_help=True,
     )
     ap.add_argument(
-        "-b", dest="backend", required=True, metavar="BACKEND", help="the backend: python, c++11, java, rust, csharp, c or ruby"
+        "-b", dest="backend", required=True, metavar="BACKEND", help="the backend: python, c++11, cxx, java, rust, csharp, c or ruby"
     )
     ap.add_argument("-I", dest="include", action="append", default=[], metavar="DIR")
     ap.add_argument("-D", dest="define", action="append", default=[], metavar="NAME[=VALUE]")
@@ -128,6 +132,8 @@ def main(argv=None):
         backend, options = python_backend, python_backend.Options()
     elif args.backend in ("c++11", "cxx11"):
         backend, options = cxx_backend, cxx_backend.Options()
+    elif args.backend == "cxx":
+        backend, options = classic_backend, classic_backend.Options()
     elif args.backend == "java":
         backend, options = java_backend, java_backend.Options()
     elif args.backend == "rust":
@@ -140,7 +146,7 @@ def main(argv=None):
         backend, options = ruby_backend, ruby_backend.Options()
     else:
         sys.stderr.write(
-            "rustorb-idl: unknown backend %r (python, c++11, java, rust, csharp, c and ruby are available)\n" % args.backend
+            "rustorb-idl: unknown backend %r (python, c++11, cxx, java, rust, csharp, c and ruby are available)\n" % args.backend
         )
         return 2
     ami = False
@@ -158,6 +164,10 @@ def main(argv=None):
             options.package = opt[len("bpackage=") :].strip(".")
         elif backend is python_backend and opt == "bno_stubs":
             options.stubs = False
+        elif backend is classic_backend and opt.startswith("bh="):
+            options.header_suffix = opt[len("bh=") :]
+        elif backend is classic_backend and opt.startswith("bs="):
+            options.source_suffix = opt[len("bs=") :]
         elif backend is cxx_backend and opt.startswith("bh="):
             options.header_suffix = opt[len("bh=") :]
         elif backend is cxx_backend and opt.startswith("bs="):
@@ -254,6 +264,8 @@ def main(argv=None):
                 generator = c_backend.CBackend(spec, options)
             elif backend is ruby_backend:
                 generator = ruby_backend.RubyBackend(spec, options)
+            elif backend is classic_backend:
+                generator = classic_backend.ClassicBackend(spec, options)
             else:
                 generator = cxx_backend.CxxBackend(spec, options)
             os.makedirs(args.outdir, exist_ok=True)
