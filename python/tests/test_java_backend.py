@@ -149,6 +149,51 @@ class JavaBackendTest(unittest.TestCase):
         self.assertEqual(cli.main(["-bjava", "-Wbh=.h", "-C", OUT, path]), 2)
         self.assertEqual(cli.main(["-bjava", "-Wbglobal=x", "-C", OUT, path]), 2)
 
+    def test_idlj_names(self):
+        # -Wbidlj_names: identifiers ending with Helper, Holder or Package
+        # (longer than the suffix) get a leading _, as the JDK's idlj names
+        # them (checked against idlj 1.8 by running it); the wire names and
+        # repository ids keep the IDL names. Without it they are kept.
+        text = textwrap.dedent("""
+            module SDOPackage { struct S { long a; }; };
+            module N {
+              enum EPackage { x, y };
+              typedef long FHolder;
+              const long GHelper = 1;
+              struct Helper { long a; };
+              struct XOperations { long a; };
+              interface I { void hPackage(); attribute long iHolder; };
+              struct K { long lPackage; };
+            };
+        """)
+        path = write_idl("IdljNames.idl", text)
+        on = tempfile.mkdtemp(prefix="rustorb-idl-java-idlj-")
+        off = tempfile.mkdtemp(prefix="rustorb-idl-java-noidlj-")
+        self.assertEqual(cli.main(["-bjava", "-Wbidlj_names", "-C", on, path]), 0)
+        self.assertEqual(cli.main(["-bjava", "-C", off, path]), 0)
+
+        def read(root, *parts):
+            with open(os.path.join(root, *parts), encoding="utf-8") as f:
+                return f.read()
+
+        for name in ["_SDOPackage/S.java", "N/_EPackage.java", "N/_FHolderHelper.java",
+                     "N/_GHelper.java", "N/Helper.java", "N/XOperations.java"]:
+            self.assertTrue(os.path.exists(os.path.join(on, name)), name)
+        self.assertIn("package _SDOPackage;", read(on, "_SDOPackage", "S.java"))
+        self.assertIn('"IDL:SDOPackage/S:1.0"', read(on, "_SDOPackage", "SHelper.java"))
+        self.assertIn("void _hPackage();", read(on, "N", "IOperations.java"))
+        self.assertIn("int _iHolder();", read(on, "N", "IOperations.java"))
+        self.assertIn('"hPackage"', read(on, "N", "_IStub.java"))
+        self.assertIn('"_get_iHolder"', read(on, "N", "_IStub.java"))
+        self.assertIn("public int _lPackage;", read(on, "N", "K.java"))
+        for name in ["SDOPackage/S.java", "N/EPackage.java", "N/FHolderHelper.java", "N/GHelper.java"]:
+            self.assertTrue(os.path.exists(os.path.join(off, name)), name)
+        self.assertIn("void hPackage();", read(off, "N", "IOperations.java"))
+        # The flag does not stay on for later runs.
+        again = tempfile.mkdtemp(prefix="rustorb-idl-java-again-")
+        self.assertEqual(cli.main(["-bjava", "-C", again, path]), 0)
+        self.assertTrue(os.path.exists(os.path.join(again, "SDOPackage", "S.java")))
+
     def test_unsupported(self):
         cases = {
             "supports_local": "module U { local interface I {}; valuetype V supports I { public long x; }; };",
