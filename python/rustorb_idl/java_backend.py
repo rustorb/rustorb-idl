@@ -162,11 +162,34 @@ IN = "org.omg.CORBA.portable.InputStream"
 OUT = "org.omg.CORBA.portable.OutputStream"
 
 
+# -Wbidlj_names: an IDL identifier that ends with one of these suffixes of
+# the names the mapping reserves (<type>Helper, <type>Holder, <type>Package)
+# and is longer gets a leading ``_``, as the JDK's idlj does (module
+# SDOPackage is the package _SDOPackage), so that code written against
+# idlj's classes builds unchanged. Off by default: the mapping mangles only
+# names that collide, and standard names such as Messaging::ExceptionHolder
+# keep theirs. Set with set_idlj_names (the command line does).
+RESERVED_SUFFIXES = ("Helper", "Holder", "Package")
+_idlj_names = False
+
+
+def set_idlj_names(on):
+    """Turns idlj's names (-Wbidlj_names) on or off for the Java code (and
+    its DDS codecs) written from now on."""
+    global _idlj_names
+    _idlj_names = bool(on)
+
+
 def java_name(name):
     """An IDL identifier as a Java identifier: Java keywords (and the
-    methods of java.lang.Object) get a leading ``_``, as the mapping says."""
+    methods of java.lang.Object) get a leading ``_``, as the mapping says;
+    with -Wbidlj_names, so do names ending with a reserved suffix."""
     if name in JAVA_KEYWORDS:
         return "_" + name
+    if _idlj_names:
+        for suffix in RESERVED_SUFFIXES:
+            if name.endswith(suffix) and len(name) > len(suffix):
+                return "_" + name
     return name
 
 
@@ -190,6 +213,9 @@ class Options(object):
         self.dds = False
         self.dds_only = False
         self.extensibility = "appendable"
+        # -Wbidlj_names: idlj's names for identifiers ending with Helper,
+        # Holder or Package (see java_name).
+        self.idlj_names = False
 
 
 class JavaBackend(object):

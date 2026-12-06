@@ -23,6 +23,10 @@ The options follow omniidl where they mean the same thing:
   -Wbpackage=PKG    put the Python modules in the package PKG (python), or
                     every Java package under PKG (java)
   -Wbno_stubs       do not write the .pyi type stubs (python)
+  -Wbidlj_names     name identifiers that end with Helper, Holder or Package
+                    as the JDK's idlj does, with a leading _ (module
+                    SDOPackage is the package _SDOPackage), for code written
+                    against idlj's classes (java)
   -Wbami            also write the implied IDL of callback AMI: an
                     AMI_<I>Handler interface for each interface (python,
                     c++11, java, csharp, c, ruby; rustorb's docs/ami.md)
@@ -162,6 +166,8 @@ def main(argv=None):
             options.package = opt[len("bpackage=") :].strip(".")
         elif backend is java_backend and opt.startswith("bpackage="):
             options.package = opt[len("bpackage=") :].strip(".")
+        elif backend is java_backend and opt == "bidlj_names":
+            options.idlj_names = True
         elif backend is python_backend and opt == "bno_stubs":
             options.stubs = False
         elif backend is classic_backend and opt.startswith("bh="):
@@ -240,6 +246,8 @@ def main(argv=None):
                 cxx_dds.write_outputs(spec, args.outdir, options)
                 if options.dds_only:
                     continue
+            if backend is java_backend:
+                java_backend.set_idlj_names(options.idlj_names)
             if backend is java_backend and (options.dds or options.dds_only):
                 java_dds.write_outputs(spec, args.outdir, options)
                 if options.dds_only:

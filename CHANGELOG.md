@@ -16,6 +16,12 @@ rustorb/rustorb; see its CHANGELOG.md for them.
   `<name>RC.h` and `<name>RC.cc` (`-Wbh=` / `-Wbs=` change the suffixes).
   Every OpenRTM-aist IDL compiles with it. Not yet: valuetypes, abstract
   interfaces, fixed, arrays of variable length as arguments, `-Wbami`.
+- Java: `-Wbidlj_names` names identifiers that end with `Helper`,
+  `Holder` or `Package` (and are longer) as the JDK's idlj does, with a
+  leading `_` (module `SDOPackage` is the package `_SDOPackage`), so that
+  code written against idlj's classes, such as OpenRTM-aist-Java, builds
+  unchanged (rustorb/rustorb#278). Wire names and repository ids keep the
+  IDL names. Off by default.
 
 ## [0.7.0] - 2026-12-04
 
