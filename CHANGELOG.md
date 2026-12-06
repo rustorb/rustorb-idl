@@ -6,6 +6,17 @@ rustorb/rustorb; see its CHANGELOG.md for them.
 
 ## [Unreleased]
 
+### Added
+
+- `-bcxx`: the classic C++ mapping (OMG IDL to C++ mapping 1.3: `_var` /
+  `_ptr` / `_out` types, `CORBA::String_var`, sequences as classes,
+  `POA_M::I` skeletons, `operator<<=` / `>>=` for anys), as OpenRTM-aist
+  uses it, for the classic runtime of rustorb (`cpp/classic`,
+  rustorb/rustorb#274, docs/openrtm-cpp.md there). It writes
+  `<name>RC.h` and `<name>RC.cc` (`-Wbh=` / `-Wbs=` change the suffixes).
+  Every OpenRTM-aist IDL compiles with it. Not yet: valuetypes, abstract
+  interfaces, fixed, arrays of variable length as arguments, `-Wbami`.
+
 ## [0.7.0] - 2026-12-04
 
 ### Added

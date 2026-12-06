@@ -1,0 +1,31 @@
+// Constructs of the classic C++ mapping (rustorb-idl -bcxx): constants,
+// enums, sequences, arrays, structs with any and anonymous sequences,
+// unions, exceptions, inheritance, attributes, every parameter mode, oneway.
+
+module ClassicMapping {
+  const long ANSWER = 42;
+  const string GREETING = "hello";
+  enum Color { RED, GREEN, BLUE };
+  typedef sequence<long> LongSeq;
+  typedef sequence<string> NameSeq;
+  typedef double Mat[2][3];
+  struct Point { double x; double y; };
+  struct Item { string name; Color color; LongSeq values; any extra; Mat m; sequence<Point> pts; };
+  typedef sequence<Item> ItemSeq;
+  union Num switch (Color) { case RED: long l; case GREEN: string s; default: Point p; };
+  exception Failed { string reason; long code; };
+  interface Base { readonly attribute string kind; long ping(in long x); };
+  interface Echo : Base {
+    attribute long counter;
+    string echo(in string msg);
+    Point move(in Point p, inout Point q, out Point r);
+    Item roundtrip(in Item a, inout Item b, out Item c) raises (Failed);
+    ItemSeq many(in ItemSeq items, out NameSeq names);
+    Num pick(in Num n);
+    any wrap(in any a, inout string s, out string t);
+    Base self_ref(in Base b, out Echo e);
+    void fail(in long code) raises (Failed);
+    oneway void notify(in string what);
+    Color next(in Color c);
+  };
+};

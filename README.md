@@ -8,7 +8,10 @@ The IDL compiler of [rustorb](https://github.com/rustorb/rustorb) (CORBA) and
 code for Rust (`-brust`, with the DDS type support of `-Wbdds` /
 `-Wbdds_only`), Python (`-bpython`, with the DDS types for rustorb-dds's
 `rustorb_dds` package of `-Wbdds` / `-Wbdds_only`), C++11 (`-bc++11`, with
-the DDS types for rustorb-dds's C++ binding of `-Wbdds` / `-Wbdds_only`) and
+the DDS types for rustorb-dds's C++ binding of `-Wbdds` / `-Wbdds_only`), classic C++
+(`-bcxx`, the OMG IDL to C++ mapping 1.3 with `_var` / `_ptr` types, as
+OpenRTM-aist uses it, for rustorb's `<rustorb/classic/CORBA.h>`; writes
+`<name>RC.h` / `<name>RC.cc`) and
 Java (`-bjava`, with the DDS types for rustorb-dds's Java binding of
 `-Wbdds` / `-Wbdds_only`) and C# (`-bcsharp`, the IDL4 to C# mapping for
 rustorb's .NET binding; `-Wbdotnet_naming` for the .NET naming scheme; with
