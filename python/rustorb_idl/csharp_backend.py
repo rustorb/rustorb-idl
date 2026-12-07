@@ -48,6 +48,13 @@ implement; the handlers are the implied ``AMI_<Name>Handler``
 interfaces; ``Messaging`` is the runtime's). Every user exception is
 registered with the runtime, which raises those of AMI ExceptionHolders.
 
+``-Wboperations`` adds ``operations()`` to the helper of each interface:
+its operations and attribute accessors (with those of its bases) as
+``Rustorb.Operation``s, with the TypeCodes, modes and user exceptions and
+delegates that read, write and call them, like the ``Rustorb::Operation``
+tables of the Ruby backend (for OpenRTM-aist's service ports on librtmc,
+rustorb's docs/openrtm-ruby-dotnet.md).
+
 Local interfaces are not mapped yet (rustorb#186).
 """
 
@@ -222,6 +229,9 @@ class Options(object):
         self.dds_only = False
         # -Wbextensibility: the extensibility of types without an annotation.
         self.extensibility = "appendable"
+        # -Wboperations: an operation table per interface
+        # (<Name>Helper.operations(), rustorb's Rustorb.Operation).
+        self.operations = False
 
 
 class CSharpBackend(object):
@@ -1759,6 +1769,9 @@ class CSharpBackend(object):
             w()
             w("public static %s? unchecked_narrow(%s.IObject? obj) =>" % (scoped_i, CORBA))
             w("    %s.Stubs.UncheckedNarrow<%s>(obj, o => new %s(o));" % (RT, scoped_i, stub))
+            if self.opt.operations:
+                w()
+                self.operation_table(w, node)
 
         self.helper_class(
             w, node, scoped_i + "?", tc,
@@ -1768,6 +1781,124 @@ class CSharpBackend(object):
         )
         self.skeleton(w, node)
         self.tie(w, node)
+
+    # -Wboperations
+
+    def boxed_writer(self, w, t, d):
+        """A lambda that writes a boxed value (``object?``) of type ``t``."""
+        w("(__out, __x) =>")
+        w("{")
+        w.indent()
+        self.write(w, t, "((%s)__x!)" % self.cstype(t, d), 0, d)
+        w.dedent()
+        w("},")
+
+    def boxed_reader(self, w, t, d, last=False):
+        """A lambda that reads a value of type ``t`` and returns it boxed."""
+        w("__in =>")
+        w("{")
+        w.indent()
+        w("%s __v;" % self.cstype(t, d))
+        self.read(w, t, "__v", 0, d)
+        w("return __v;")
+        w.dedent()
+        w("}" if last else "},")
+
+    def operation_table(self, w, node):
+        """``operations()``: the operations of the interface and of its bases
+        as ``Rustorb.Operation``s (names, parameter modes, TypeCodes, user
+        exceptions, and how to read, write and call them)."""
+        target = self.operations_name(node)
+        modes = {"in": "PARAM_IN", "out": "PARAM_OUT", "inout": "PARAM_INOUT"}
+        w("private static %s.Operation[]? __ops;" % RT)
+        w()
+        w("/// <summary>The operations of %s and of its bases (-Wboperations).</summary>" % node.name)
+        w("public static %s.Operation[] operations()" % RT)
+        w("{")
+        w.indent()
+        w("var __o = __ops;")
+        w("if (__o != null) return __o;")
+        w("__o = new %s.Operation[]" % RT)
+        w("{")
+        w.indent()
+        for opname, method, ret, params, excs, oneway, d in self.all_operations(node):
+            attr = fe.is_attribute(d)
+            if attr and not opname.startswith("_get_"):
+                params = [("value", params[0][1], "in")]
+            w("new %s.Operation(" % RT)
+            w.indent()
+            w('"%s", %s,' % (opname, "true" if oneway else "false"))
+            if ret.kind == "void":
+                w("null, null, null,")
+            else:
+                w("%s," % self.tc_expr(ret, d))
+                self.boxed_writer(w, ret, d)
+                self.boxed_reader(w, ret, d)
+            if params:
+                w("new %s.Parameter[]" % RT)
+                w("{")
+                w.indent()
+                for p, t, dr in params:
+                    w("new %s.Parameter(" % RT)
+                    w.indent()
+                    w('"%s", %s.ParameterMode.%s, %s,' % (p, CORBA, modes[dr], self.tc_expr(t, d)))
+                    self.boxed_writer(w, t, d)
+                    self.boxed_reader(w, t, d, last=True)
+                    w.dedent()
+                    w("),")
+                w.dedent()
+                w("},")
+            else:
+                w("global::System.Array.Empty<%s.Parameter>()," % RT)
+            if excs:
+                w("new %s.OperationException[]" % RT)
+                w("{")
+                w.indent()
+                for e in excs:
+                    h = self.helper(e)
+                    x = self.scoped(e)
+                    w("new %s.OperationException(%s.type(), typeof(%s), (__out, __e) => %s.write(__out, (%s)__e), __in => %s.read(__in)),"
+                      % (RT, h, x, h, x, h))
+                w.dedent()
+                w("},")
+            else:
+                w("global::System.Array.Empty<%s.OperationException>()," % RT)
+            # Invoke
+            w("(__s, __in, __out) =>")
+            w("{")
+            w.indent()
+            w("var __t = (%s)__s;" % target)
+            args = []
+            for p, t, dr in params:
+                v = "__a_" + p
+                w("%s %s;" % (self.cstype(t, d), v))
+                if dr == "out":
+                    args.append("out " + v)
+                else:
+                    self.read(w, t, v, 0, d)
+                    args.append(("ref " if dr == "inout" else "") + v)
+            if attr:
+                aname = self.member_name(d.name)
+                call = "__t.%s" % aname if opname.startswith("_get_") else "__t.%s = __a_value" % aname
+            else:
+                call = "__t.%s(%s)" % (self.member_name(method), ", ".join(args))
+            if ret.kind != "void":
+                w("%s __r = %s;" % (self.cstype(ret, d), call))
+                self.write(w, ret, "__r", 0, d)
+            else:
+                w("%s;" % call)
+            for p, t, dr in params:
+                if dr in ("inout", "out"):
+                    self.write(w, t, "__a_" + p, 0, d)
+            w.dedent()
+            w("}),")
+            w.dedent()
+        w.dedent()
+        w("};")
+        w("__ops = __o;")
+        w("return __o;")
+        w.dedent()
+        w("}")
 
     def local_interface(self, w, node, iname):
         """A local interface: the abstract class <Name> on Corba.LocalObject

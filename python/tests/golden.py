@@ -36,7 +36,7 @@ CASES = [
     ("java", ["-bjava", "-Wbami"], "Ami.idl"),
     ("csharp", ["-bcsharp"], "cpp/CxxMapping.idl"),
     ("csharp", ["-bcsharp"], "CosNaming.idl"),
-    ("csharp", ["-bcsharp", "-Wbdotnet_naming"], "interop/InteropTest.idl"),
+    ("csharp", ["-bcsharp", "-Wbdotnet_naming", "-Wboperations"], "interop/InteropTest.idl"),
     ("csharp", ["-bcsharp", "-Wbdds_only"], "DdsMapping.idl"),
     ("csharp", ["-bcsharp", "-Wbdds"], "DdsCorba.idl"),
     ("c", ["-bc"], "cpp/CxxMapping.idl"),

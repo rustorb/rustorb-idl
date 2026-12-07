@@ -44,6 +44,11 @@ The options follow omniidl where they mean the same thing:
   -Wbdotnet_naming  the .NET naming scheme of IDL4 to C# 7.1.1.2 (PascalCase
                     types and members, I prefix on interfaces) instead of the
                     IDL naming scheme (csharp)
+  -Wboperations     also write an operation table for each interface,
+                    <Name>Helper.operations() (names, parameter modes,
+                    TypeCodes, user exceptions, and how to read, write and
+                    call them; rustorb's Rustorb.Operation), for code that
+                    carries requests without stubs and skeletons (csharp)
   -Wbdds            also write the DDS type support of structs, unions, enums
                     and bitmasks (rust: uses rustorb-typesupport; python:
                     Foo_dds.py, for the rustorb_dds package; c++11:
@@ -192,6 +197,8 @@ def main(argv=None):
             options.core = opt[len("bcore=") :]
         elif backend is csharp_backend and opt == "bdotnet_naming":
             options.dotnet_naming = True
+        elif backend is csharp_backend and opt == "boperations":
+            options.operations = True
         elif backend is rust_backend and opt == "bno_rustfmt":
             options.rustfmt = False
         elif backend is rust_backend and opt == "bshared_octets":

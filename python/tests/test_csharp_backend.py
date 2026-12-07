@@ -87,6 +87,31 @@ class CSharpBackendTest(unittest.TestCase):
         self.assertIn("public abstract class EchoPOA : global::PortableServer.Servant, IEchoOperations", echo)
         self.assertIn("public static class EchoHelper", echo)
 
+    def test_operation_tables(self):
+        # Without -Wboperations, no table.
+        self.assertNotIn("operations()", self.cs("InteropTest"))
+        outdir = os.path.join(OUT, "operations")
+        self.assertEqual(cli.main(["-bcsharp", "-Wboperations", "-I", INTEROP_IDL, "-C", outdir] + IDLS), 0)
+        echo = self.cs("InteropTest", outdir)
+        self.assertIn("public static global::Rustorb.Operation[] operations()", echo)
+        # Names on the wire, oneway, parameter modes and TypeCodes, user
+        # exceptions, attribute accessors.
+        self.assertIn('"divide", false,', echo)
+        self.assertIn('"post", true,', echo)
+        self.assertIn('"remainder", global::Corba.ParameterMode.PARAM_OUT, '
+                      "global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),", echo)
+        self.assertIn('"a", global::Corba.ParameterMode.PARAM_INOUT,', echo)
+        self.assertIn("new global::Rustorb.OperationException(global::InteropTest.DivideByZeroHelper.type(), "
+                      "typeof(global::InteropTest.DivideByZero),", echo)
+        self.assertIn('"_get_counter", false,', echo)
+        self.assertIn('"_set_counter", false,', echo)
+        self.assertNotIn('"_set_name"', echo)
+        # Invoke calls the operation on I<Name>Operations.
+        self.assertIn("var __t = (global::InteropTest.IEchoOperations)__s;", echo)
+        self.assertIn("int __r = __t.divide(__a_a, __a_b, out __a_remainder);", echo)
+        self.assertIn("int __r = __t.swap(ref __a_a, ref __a_b);", echo)
+        self.assertIn("__t.counter = __a_value;", echo)
+
     def test_mapping(self):
         echo = self.cs("InteropTest")
         # Constants of a module are in a static partial class Constants.

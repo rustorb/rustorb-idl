@@ -1359,6 +1359,58 @@ namespace InteropTest
 
         public static global::InteropTest.ICallback? unchecked_narrow(global::Corba.IObject? obj) =>
             global::Rustorb.Stubs.UncheckedNarrow<global::InteropTest.ICallback>(obj, o => new global::InteropTest.Callback(o));
+
+        private static global::Rustorb.Operation[]? __ops;
+
+        /// <summary>The operations of Callback and of its bases (-Wboperations).</summary>
+        public static global::Rustorb.Operation[] operations()
+        {
+            var __o = __ops;
+            if (__o != null) return __o;
+            __o = new global::Rustorb.Operation[]
+            {
+                new global::Rustorb.Operation(
+                    "notify", false,
+                    global::Rustorb.TypeCodes.String(0),
+                    (__out, __x) =>
+                    {
+                        __out.write_string(((string)__x!));
+                    },
+                    __in =>
+                    {
+                        string __v;
+                        __v = __in.read_string();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "message", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.String(0),
+                            (__out, __x) =>
+                            {
+                                __out.write_string(((string)__x!));
+                            },
+                            __in =>
+                            {
+                                string __v;
+                                __v = __in.read_string();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.ICallbackOperations)__s;
+                        string __a_message;
+                        __a_message = __in.read_string();
+                        string __r = __t.Notify(__a_message);
+                        __out.write_string(__r);
+                    }),
+            };
+            __ops = __o;
+            return __o;
+        }
     }
 
     /// <summary>The servant base of Callback: implement the operations of ICallbackOperations.</summary>
@@ -2190,6 +2242,1553 @@ namespace InteropTest
 
         public static global::InteropTest.IEcho? unchecked_narrow(global::Corba.IObject? obj) =>
             global::Rustorb.Stubs.UncheckedNarrow<global::InteropTest.IEcho>(obj, o => new global::InteropTest.Echo(o));
+
+        private static global::Rustorb.Operation[]? __ops;
+
+        /// <summary>The operations of Echo and of its bases (-Wboperations).</summary>
+        public static global::Rustorb.Operation[] operations()
+        {
+            var __o = __ops;
+            if (__o != null) return __o;
+            __o = new global::Rustorb.Operation[]
+            {
+                new global::Rustorb.Operation(
+                    "echo_boolean", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_boolean),
+                    (__out, __x) =>
+                    {
+                        __out.write_boolean(((bool)__x!));
+                    },
+                    __in =>
+                    {
+                        bool __v;
+                        __v = __in.read_boolean();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_boolean),
+                            (__out, __x) =>
+                            {
+                                __out.write_boolean(((bool)__x!));
+                            },
+                            __in =>
+                            {
+                                bool __v;
+                                __v = __in.read_boolean();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        bool __a_v;
+                        __a_v = __in.read_boolean();
+                        bool __r = __t.EchoBoolean(__a_v);
+                        __out.write_boolean(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_octet", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_octet),
+                    (__out, __x) =>
+                    {
+                        __out.write_octet(((byte)__x!));
+                    },
+                    __in =>
+                    {
+                        byte __v;
+                        __v = __in.read_octet();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_octet),
+                            (__out, __x) =>
+                            {
+                                __out.write_octet(((byte)__x!));
+                            },
+                            __in =>
+                            {
+                                byte __v;
+                                __v = __in.read_octet();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        byte __a_v;
+                        __a_v = __in.read_octet();
+                        byte __r = __t.EchoOctet(__a_v);
+                        __out.write_octet(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_char", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_char),
+                    (__out, __x) =>
+                    {
+                        __out.write_char(((char)__x!));
+                    },
+                    __in =>
+                    {
+                        char __v;
+                        __v = __in.read_char();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_char),
+                            (__out, __x) =>
+                            {
+                                __out.write_char(((char)__x!));
+                            },
+                            __in =>
+                            {
+                                char __v;
+                                __v = __in.read_char();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        char __a_v;
+                        __a_v = __in.read_char();
+                        char __r = __t.EchoChar(__a_v);
+                        __out.write_char(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_wchar", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_wchar),
+                    (__out, __x) =>
+                    {
+                        __out.write_wchar(((char)__x!));
+                    },
+                    __in =>
+                    {
+                        char __v;
+                        __v = __in.read_wchar();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_wchar),
+                            (__out, __x) =>
+                            {
+                                __out.write_wchar(((char)__x!));
+                            },
+                            __in =>
+                            {
+                                char __v;
+                                __v = __in.read_wchar();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        char __a_v;
+                        __a_v = __in.read_wchar();
+                        char __r = __t.EchoWchar(__a_v);
+                        __out.write_wchar(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_short", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_short),
+                    (__out, __x) =>
+                    {
+                        __out.write_short(((short)__x!));
+                    },
+                    __in =>
+                    {
+                        short __v;
+                        __v = __in.read_short();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_short),
+                            (__out, __x) =>
+                            {
+                                __out.write_short(((short)__x!));
+                            },
+                            __in =>
+                            {
+                                short __v;
+                                __v = __in.read_short();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        short __a_v;
+                        __a_v = __in.read_short();
+                        short __r = __t.EchoShort(__a_v);
+                        __out.write_short(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_ushort", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_ushort),
+                    (__out, __x) =>
+                    {
+                        __out.write_ushort(((ushort)__x!));
+                    },
+                    __in =>
+                    {
+                        ushort __v;
+                        __v = __in.read_ushort();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_ushort),
+                            (__out, __x) =>
+                            {
+                                __out.write_ushort(((ushort)__x!));
+                            },
+                            __in =>
+                            {
+                                ushort __v;
+                                __v = __in.read_ushort();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        ushort __a_v;
+                        __a_v = __in.read_ushort();
+                        ushort __r = __t.EchoUshort(__a_v);
+                        __out.write_ushort(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_long", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),
+                    (__out, __x) =>
+                    {
+                        __out.write_long(((int)__x!));
+                    },
+                    __in =>
+                    {
+                        int __v;
+                        __v = __in.read_long();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),
+                            (__out, __x) =>
+                            {
+                                __out.write_long(((int)__x!));
+                            },
+                            __in =>
+                            {
+                                int __v;
+                                __v = __in.read_long();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        int __a_v;
+                        __a_v = __in.read_long();
+                        int __r = __t.EchoLong(__a_v);
+                        __out.write_long(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_ulong", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_ulong),
+                    (__out, __x) =>
+                    {
+                        __out.write_ulong(((uint)__x!));
+                    },
+                    __in =>
+                    {
+                        uint __v;
+                        __v = __in.read_ulong();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_ulong),
+                            (__out, __x) =>
+                            {
+                                __out.write_ulong(((uint)__x!));
+                            },
+                            __in =>
+                            {
+                                uint __v;
+                                __v = __in.read_ulong();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        uint __a_v;
+                        __a_v = __in.read_ulong();
+                        uint __r = __t.EchoUlong(__a_v);
+                        __out.write_ulong(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_longlong", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_longlong),
+                    (__out, __x) =>
+                    {
+                        __out.write_longlong(((long)__x!));
+                    },
+                    __in =>
+                    {
+                        long __v;
+                        __v = __in.read_longlong();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_longlong),
+                            (__out, __x) =>
+                            {
+                                __out.write_longlong(((long)__x!));
+                            },
+                            __in =>
+                            {
+                                long __v;
+                                __v = __in.read_longlong();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        long __a_v;
+                        __a_v = __in.read_longlong();
+                        long __r = __t.EchoLonglong(__a_v);
+                        __out.write_longlong(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_ulonglong", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_ulonglong),
+                    (__out, __x) =>
+                    {
+                        __out.write_ulonglong(((ulong)__x!));
+                    },
+                    __in =>
+                    {
+                        ulong __v;
+                        __v = __in.read_ulonglong();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_ulonglong),
+                            (__out, __x) =>
+                            {
+                                __out.write_ulonglong(((ulong)__x!));
+                            },
+                            __in =>
+                            {
+                                ulong __v;
+                                __v = __in.read_ulonglong();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        ulong __a_v;
+                        __a_v = __in.read_ulonglong();
+                        ulong __r = __t.EchoUlonglong(__a_v);
+                        __out.write_ulonglong(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_float", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_float),
+                    (__out, __x) =>
+                    {
+                        __out.write_float(((float)__x!));
+                    },
+                    __in =>
+                    {
+                        float __v;
+                        __v = __in.read_float();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_float),
+                            (__out, __x) =>
+                            {
+                                __out.write_float(((float)__x!));
+                            },
+                            __in =>
+                            {
+                                float __v;
+                                __v = __in.read_float();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        float __a_v;
+                        __a_v = __in.read_float();
+                        float __r = __t.EchoFloat(__a_v);
+                        __out.write_float(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_double", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_double),
+                    (__out, __x) =>
+                    {
+                        __out.write_double(((double)__x!));
+                    },
+                    __in =>
+                    {
+                        double __v;
+                        __v = __in.read_double();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_double),
+                            (__out, __x) =>
+                            {
+                                __out.write_double(((double)__x!));
+                            },
+                            __in =>
+                            {
+                                double __v;
+                                __v = __in.read_double();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        double __a_v;
+                        __a_v = __in.read_double();
+                        double __r = __t.EchoDouble(__a_v);
+                        __out.write_double(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_string", false,
+                    global::Rustorb.TypeCodes.String(0),
+                    (__out, __x) =>
+                    {
+                        __out.write_string(((string)__x!));
+                    },
+                    __in =>
+                    {
+                        string __v;
+                        __v = __in.read_string();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.String(0),
+                            (__out, __x) =>
+                            {
+                                __out.write_string(((string)__x!));
+                            },
+                            __in =>
+                            {
+                                string __v;
+                                __v = __in.read_string();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        string __a_v;
+                        __a_v = __in.read_string();
+                        string __r = __t.EchoString(__a_v);
+                        __out.write_string(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_wstring", false,
+                    global::Rustorb.TypeCodes.WString(0),
+                    (__out, __x) =>
+                    {
+                        __out.write_wstring(((string)__x!));
+                    },
+                    __in =>
+                    {
+                        string __v;
+                        __v = __in.read_wstring();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.WString(0),
+                            (__out, __x) =>
+                            {
+                                __out.write_wstring(((string)__x!));
+                            },
+                            __in =>
+                            {
+                                string __v;
+                                __v = __in.read_wstring();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        string __a_v;
+                        __a_v = __in.read_wstring();
+                        string __r = __t.EchoWstring(__a_v);
+                        __out.write_wstring(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_color", false,
+                    global::InteropTest.ColorHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.ColorHelper.write(__out, ((global::InteropTest.Color)__x!));
+                    },
+                    __in =>
+                    {
+                        global::InteropTest.Color __v;
+                        __v = global::InteropTest.ColorHelper.read(__in);
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.ColorHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.ColorHelper.write(__out, ((global::InteropTest.Color)__x!));
+                            },
+                            __in =>
+                            {
+                                global::InteropTest.Color __v;
+                                __v = global::InteropTest.ColorHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::InteropTest.Color __a_v;
+                        __a_v = global::InteropTest.ColorHelper.read(__in);
+                        global::InteropTest.Color __r = __t.EchoColor(__a_v);
+                        global::InteropTest.ColorHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_point", false,
+                    global::InteropTest.PointHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.PointHelper.write(__out, ((global::InteropTest.Point)__x!));
+                    },
+                    __in =>
+                    {
+                        global::InteropTest.Point __v;
+                        __v = global::InteropTest.PointHelper.read(__in);
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.PointHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.PointHelper.write(__out, ((global::InteropTest.Point)__x!));
+                            },
+                            __in =>
+                            {
+                                global::InteropTest.Point __v;
+                                __v = global::InteropTest.PointHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::InteropTest.Point __a_v;
+                        __a_v = global::InteropTest.PointHelper.read(__in);
+                        global::InteropTest.Point __r = __t.EchoPoint(__a_v);
+                        global::InteropTest.PointHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_record", false,
+                    global::InteropTest.RecordHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.RecordHelper.write(__out, ((global::InteropTest.Record)__x!));
+                    },
+                    __in =>
+                    {
+                        global::InteropTest.Record __v;
+                        __v = global::InteropTest.RecordHelper.read(__in);
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.RecordHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.RecordHelper.write(__out, ((global::InteropTest.Record)__x!));
+                            },
+                            __in =>
+                            {
+                                global::InteropTest.Record __v;
+                                __v = global::InteropTest.RecordHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::InteropTest.Record __a_v;
+                        __a_v = global::InteropTest.RecordHelper.read(__in);
+                        global::InteropTest.Record __r = __t.EchoRecord(__a_v);
+                        global::InteropTest.RecordHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_records", false,
+                    global::InteropTest.RecordSeqHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.RecordSeqHelper.write(__out, ((global::Omg.Types.ISequence<global::InteropTest.Record>)__x!));
+                    },
+                    __in =>
+                    {
+                        global::Omg.Types.ISequence<global::InteropTest.Record> __v;
+                        __v = global::InteropTest.RecordSeqHelper.read(__in);
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.RecordSeqHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.RecordSeqHelper.write(__out, ((global::Omg.Types.ISequence<global::InteropTest.Record>)__x!));
+                            },
+                            __in =>
+                            {
+                                global::Omg.Types.ISequence<global::InteropTest.Record> __v;
+                                __v = global::InteropTest.RecordSeqHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::Omg.Types.ISequence<global::InteropTest.Record> __a_v;
+                        __a_v = global::InteropTest.RecordSeqHelper.read(__in);
+                        global::Omg.Types.ISequence<global::InteropTest.Record> __r = __t.EchoRecords(__a_v);
+                        global::InteropTest.RecordSeqHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_value", false,
+                    global::InteropTest.ValueHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.ValueHelper.write(__out, ((global::InteropTest.Value)__x!));
+                    },
+                    __in =>
+                    {
+                        global::InteropTest.Value __v;
+                        __v = global::InteropTest.ValueHelper.read(__in);
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.ValueHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.ValueHelper.write(__out, ((global::InteropTest.Value)__x!));
+                            },
+                            __in =>
+                            {
+                                global::InteropTest.Value __v;
+                                __v = global::InteropTest.ValueHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::InteropTest.Value __a_v;
+                        __a_v = global::InteropTest.ValueHelper.read(__in);
+                        global::InteropTest.Value __r = __t.EchoValue(__a_v);
+                        global::InteropTest.ValueHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_shade", false,
+                    global::InteropTest.ShadeHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.ShadeHelper.write(__out, ((global::InteropTest.Shade)__x!));
+                    },
+                    __in =>
+                    {
+                        global::InteropTest.Shade __v;
+                        __v = global::InteropTest.ShadeHelper.read(__in);
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.ShadeHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.ShadeHelper.write(__out, ((global::InteropTest.Shade)__x!));
+                            },
+                            __in =>
+                            {
+                                global::InteropTest.Shade __v;
+                                __v = global::InteropTest.ShadeHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::InteropTest.Shade __a_v;
+                        __a_v = global::InteropTest.ShadeHelper.read(__in);
+                        global::InteropTest.Shade __r = __t.EchoShade(__a_v);
+                        global::InteropTest.ShadeHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_long_array", false,
+                    global::InteropTest.LongArrayHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.LongArrayHelper.write(__out, ((int[])__x!));
+                    },
+                    __in =>
+                    {
+                        int[] __v;
+                        __v = global::InteropTest.LongArrayHelper.read(__in);
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.LongArrayHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.LongArrayHelper.write(__out, ((int[])__x!));
+                            },
+                            __in =>
+                            {
+                                int[] __v;
+                                __v = global::InteropTest.LongArrayHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        int[] __a_v;
+                        __a_v = global::InteropTest.LongArrayHelper.read(__in);
+                        int[] __r = __t.EchoLongArray(__a_v);
+                        global::InteropTest.LongArrayHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_matrix", false,
+                    global::InteropTest.MatrixHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.MatrixHelper.write(__out, ((double[][])__x!));
+                    },
+                    __in =>
+                    {
+                        double[][] __v;
+                        __v = global::InteropTest.MatrixHelper.read(__in);
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.MatrixHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.MatrixHelper.write(__out, ((double[][])__x!));
+                            },
+                            __in =>
+                            {
+                                double[][] __v;
+                                __v = global::InteropTest.MatrixHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        double[][] __a_v;
+                        __a_v = global::InteropTest.MatrixHelper.read(__in);
+                        double[][] __r = __t.EchoMatrix(__a_v);
+                        global::InteropTest.MatrixHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_long_seq", false,
+                    global::InteropTest.LongSeqHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.LongSeqHelper.write(__out, ((global::Omg.Types.ISequence<int>)__x!));
+                    },
+                    __in =>
+                    {
+                        global::Omg.Types.ISequence<int> __v;
+                        __v = global::InteropTest.LongSeqHelper.read(__in);
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.LongSeqHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.LongSeqHelper.write(__out, ((global::Omg.Types.ISequence<int>)__x!));
+                            },
+                            __in =>
+                            {
+                                global::Omg.Types.ISequence<int> __v;
+                                __v = global::InteropTest.LongSeqHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::Omg.Types.ISequence<int> __a_v;
+                        __a_v = global::InteropTest.LongSeqHelper.read(__in);
+                        global::Omg.Types.ISequence<int> __r = __t.EchoLongSeq(__a_v);
+                        global::InteropTest.LongSeqHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_string_seq", false,
+                    global::InteropTest.StringSeqHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.StringSeqHelper.write(__out, ((global::Omg.Types.ISequence<string>)__x!));
+                    },
+                    __in =>
+                    {
+                        global::Omg.Types.ISequence<string> __v;
+                        __v = global::InteropTest.StringSeqHelper.read(__in);
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.StringSeqHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.StringSeqHelper.write(__out, ((global::Omg.Types.ISequence<string>)__x!));
+                            },
+                            __in =>
+                            {
+                                global::Omg.Types.ISequence<string> __v;
+                                __v = global::InteropTest.StringSeqHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::Omg.Types.ISequence<string> __a_v;
+                        __a_v = global::InteropTest.StringSeqHelper.read(__in);
+                        global::Omg.Types.ISequence<string> __r = __t.EchoStringSeq(__a_v);
+                        global::InteropTest.StringSeqHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_octets", false,
+                    global::InteropTest.OctetSeqHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.OctetSeqHelper.write(__out, ((global::Omg.Types.ISequence<byte>)__x!));
+                    },
+                    __in =>
+                    {
+                        global::Omg.Types.ISequence<byte> __v;
+                        __v = global::InteropTest.OctetSeqHelper.read(__in);
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "v", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.OctetSeqHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.OctetSeqHelper.write(__out, ((global::Omg.Types.ISequence<byte>)__x!));
+                            },
+                            __in =>
+                            {
+                                global::Omg.Types.ISequence<byte> __v;
+                                __v = global::InteropTest.OctetSeqHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::Omg.Types.ISequence<byte> __a_v;
+                        __a_v = global::InteropTest.OctetSeqHelper.read(__in);
+                        global::Omg.Types.ISequence<byte> __r = __t.EchoOctets(__a_v);
+                        global::InteropTest.OctetSeqHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "swap", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),
+                    (__out, __x) =>
+                    {
+                        __out.write_long(((int)__x!));
+                    },
+                    __in =>
+                    {
+                        int __v;
+                        __v = __in.read_long();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "a", global::Corba.ParameterMode.PARAM_INOUT, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),
+                            (__out, __x) =>
+                            {
+                                __out.write_long(((int)__x!));
+                            },
+                            __in =>
+                            {
+                                int __v;
+                                __v = __in.read_long();
+                                return __v;
+                            }
+                        ),
+                        new global::Rustorb.Parameter(
+                            "b", global::Corba.ParameterMode.PARAM_INOUT, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),
+                            (__out, __x) =>
+                            {
+                                __out.write_long(((int)__x!));
+                            },
+                            __in =>
+                            {
+                                int __v;
+                                __v = __in.read_long();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        int __a_a;
+                        __a_a = __in.read_long();
+                        int __a_b;
+                        __a_b = __in.read_long();
+                        int __r = __t.Swap(ref __a_a, ref __a_b);
+                        __out.write_long(__r);
+                        __out.write_long(__a_a);
+                        __out.write_long(__a_b);
+                    }),
+                new global::Rustorb.Operation(
+                    "divide", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),
+                    (__out, __x) =>
+                    {
+                        __out.write_long(((int)__x!));
+                    },
+                    __in =>
+                    {
+                        int __v;
+                        __v = __in.read_long();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "a", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),
+                            (__out, __x) =>
+                            {
+                                __out.write_long(((int)__x!));
+                            },
+                            __in =>
+                            {
+                                int __v;
+                                __v = __in.read_long();
+                                return __v;
+                            }
+                        ),
+                        new global::Rustorb.Parameter(
+                            "b", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),
+                            (__out, __x) =>
+                            {
+                                __out.write_long(((int)__x!));
+                            },
+                            __in =>
+                            {
+                                int __v;
+                                __v = __in.read_long();
+                                return __v;
+                            }
+                        ),
+                        new global::Rustorb.Parameter(
+                            "remainder", global::Corba.ParameterMode.PARAM_OUT, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),
+                            (__out, __x) =>
+                            {
+                                __out.write_long(((int)__x!));
+                            },
+                            __in =>
+                            {
+                                int __v;
+                                __v = __in.read_long();
+                                return __v;
+                            }
+                        ),
+                    },
+                    new global::Rustorb.OperationException[]
+                    {
+                        new global::Rustorb.OperationException(global::InteropTest.DivideByZeroHelper.type(), typeof(global::InteropTest.DivideByZero), (__out, __e) => global::InteropTest.DivideByZeroHelper.write(__out, (global::InteropTest.DivideByZero)__e), __in => global::InteropTest.DivideByZeroHelper.read(__in)),
+                    },
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        int __a_a;
+                        __a_a = __in.read_long();
+                        int __a_b;
+                        __a_b = __in.read_long();
+                        int __a_remainder;
+                        int __r = __t.Divide(__a_a, __a_b, out __a_remainder);
+                        __out.write_long(__r);
+                        __out.write_long(__a_remainder);
+                    }),
+                new global::Rustorb.Operation(
+                    "make", false,
+                    null, null, null,
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "x", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),
+                            (__out, __x) =>
+                            {
+                                __out.write_long(((int)__x!));
+                            },
+                            __in =>
+                            {
+                                int __v;
+                                __v = __in.read_long();
+                                return __v;
+                            }
+                        ),
+                        new global::Rustorb.Parameter(
+                            "p", global::Corba.ParameterMode.PARAM_OUT, global::InteropTest.PointHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.PointHelper.write(__out, ((global::InteropTest.Point)__x!));
+                            },
+                            __in =>
+                            {
+                                global::InteropTest.Point __v;
+                                __v = global::InteropTest.PointHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                        new global::Rustorb.Parameter(
+                            "r", global::Corba.ParameterMode.PARAM_OUT, global::InteropTest.RecordHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.RecordHelper.write(__out, ((global::InteropTest.Record)__x!));
+                            },
+                            __in =>
+                            {
+                                global::InteropTest.Record __v;
+                                __v = global::InteropTest.RecordHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        int __a_x;
+                        __a_x = __in.read_long();
+                        global::InteropTest.Point __a_p;
+                        global::InteropTest.Record __a_r;
+                        __t.Make(__a_x, out __a_p, out __a_r);
+                        global::InteropTest.PointHelper.write(__out, __a_p);
+                        global::InteropTest.RecordHelper.write(__out, __a_r);
+                    }),
+                new global::Rustorb.Operation(
+                    "fail", false,
+                    null, null, null,
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "code", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),
+                            (__out, __x) =>
+                            {
+                                __out.write_long(((int)__x!));
+                            },
+                            __in =>
+                            {
+                                int __v;
+                                __v = __in.read_long();
+                                return __v;
+                            }
+                        ),
+                        new global::Rustorb.Parameter(
+                            "reason", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.String(0),
+                            (__out, __x) =>
+                            {
+                                __out.write_string(((string)__x!));
+                            },
+                            __in =>
+                            {
+                                string __v;
+                                __v = __in.read_string();
+                                return __v;
+                            }
+                        ),
+                    },
+                    new global::Rustorb.OperationException[]
+                    {
+                        new global::Rustorb.OperationException(global::InteropTest.OopsHelper.type(), typeof(global::InteropTest.Oops), (__out, __e) => global::InteropTest.OopsHelper.write(__out, (global::InteropTest.Oops)__e), __in => global::InteropTest.OopsHelper.read(__in)),
+                    },
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        int __a_code;
+                        __a_code = __in.read_long();
+                        string __a_reason;
+                        __a_reason = __in.read_string();
+                        __t.Fail(__a_code, __a_reason);
+                    }),
+                new global::Rustorb.Operation(
+                    "fail_system", false,
+                    null, null, null,
+                    global::System.Array.Empty<global::Rustorb.Parameter>(),
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        __t.FailSystem();
+                    }),
+                new global::Rustorb.Operation(
+                    "_get_counter", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),
+                    (__out, __x) =>
+                    {
+                        __out.write_long(((int)__x!));
+                    },
+                    __in =>
+                    {
+                        int __v;
+                        __v = __in.read_long();
+                        return __v;
+                    },
+                    global::System.Array.Empty<global::Rustorb.Parameter>(),
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        int __r = __t.Counter;
+                        __out.write_long(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "_set_counter", false,
+                    null, null, null,
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "value", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_long),
+                            (__out, __x) =>
+                            {
+                                __out.write_long(((int)__x!));
+                            },
+                            __in =>
+                            {
+                                int __v;
+                                __v = __in.read_long();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        int __a_value;
+                        __a_value = __in.read_long();
+                        __t.Counter = __a_value;
+                    }),
+                new global::Rustorb.Operation(
+                    "_get_name", false,
+                    global::Rustorb.TypeCodes.String(0),
+                    (__out, __x) =>
+                    {
+                        __out.write_string(((string)__x!));
+                    },
+                    __in =>
+                    {
+                        string __v;
+                        __v = __in.read_string();
+                        return __v;
+                    },
+                    global::System.Array.Empty<global::Rustorb.Parameter>(),
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        string __r = __t.Name;
+                        __out.write_string(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "post", true,
+                    null, null, null,
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "message", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.String(0),
+                            (__out, __x) =>
+                            {
+                                __out.write_string(((string)__x!));
+                            },
+                            __in =>
+                            {
+                                string __v;
+                                __v = __in.read_string();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        string __a_message;
+                        __a_message = __in.read_string();
+                        __t.Post(__a_message);
+                    }),
+                new global::Rustorb.Operation(
+                    "posted", false,
+                    global::InteropTest.StringSeqHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.StringSeqHelper.write(__out, ((global::Omg.Types.ISequence<string>)__x!));
+                    },
+                    __in =>
+                    {
+                        global::Omg.Types.ISequence<string> __v;
+                        __v = global::InteropTest.StringSeqHelper.read(__in);
+                        return __v;
+                    },
+                    global::System.Array.Empty<global::Rustorb.Parameter>(),
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::Omg.Types.ISequence<string> __r = __t.Posted();
+                        global::InteropTest.StringSeqHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "self_ref", false,
+                    global::InteropTest.EchoHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.EchoHelper.write(__out, ((global::InteropTest.IEcho?)__x!));
+                    },
+                    __in =>
+                    {
+                        global::InteropTest.IEcho? __v;
+                        __v = global::InteropTest.EchoHelper.read(__in);
+                        return __v;
+                    },
+                    global::System.Array.Empty<global::Rustorb.Parameter>(),
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::InteropTest.IEcho? __r = __t.SelfRef();
+                        global::InteropTest.EchoHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "echo_ref", false,
+                    global::InteropTest.EchoHelper.type(),
+                    (__out, __x) =>
+                    {
+                        global::InteropTest.EchoHelper.write(__out, ((global::InteropTest.IEcho?)__x!));
+                    },
+                    __in =>
+                    {
+                        global::InteropTest.IEcho? __v;
+                        __v = global::InteropTest.EchoHelper.read(__in);
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "other", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.EchoHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.EchoHelper.write(__out, ((global::InteropTest.IEcho?)__x!));
+                            },
+                            __in =>
+                            {
+                                global::InteropTest.IEcho? __v;
+                                __v = global::InteropTest.EchoHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::InteropTest.IEcho? __a_other;
+                        __a_other = global::InteropTest.EchoHelper.read(__in);
+                        global::InteropTest.IEcho? __r = __t.EchoRef(__a_other);
+                        global::InteropTest.EchoHelper.write(__out, __r);
+                    }),
+                new global::Rustorb.Operation(
+                    "is_nil", false,
+                    global::Rustorb.TypeCodes.Simple(global::Corba.TCKind.tk_boolean),
+                    (__out, __x) =>
+                    {
+                        __out.write_boolean(((bool)__x!));
+                    },
+                    __in =>
+                    {
+                        bool __v;
+                        __v = __in.read_boolean();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "other", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.EchoHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.EchoHelper.write(__out, ((global::InteropTest.IEcho?)__x!));
+                            },
+                            __in =>
+                            {
+                                global::InteropTest.IEcho? __v;
+                                __v = global::InteropTest.EchoHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::InteropTest.IEcho? __a_other;
+                        __a_other = global::InteropTest.EchoHelper.read(__in);
+                        bool __r = __t.IsNil(__a_other);
+                        __out.write_boolean(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "call_back", false,
+                    global::Rustorb.TypeCodes.String(0),
+                    (__out, __x) =>
+                    {
+                        __out.write_string(((string)__x!));
+                    },
+                    __in =>
+                    {
+                        string __v;
+                        __v = __in.read_string();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "cb", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.CallbackHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.CallbackHelper.write(__out, ((global::InteropTest.ICallback?)__x!));
+                            },
+                            __in =>
+                            {
+                                global::InteropTest.ICallback? __v;
+                                __v = global::InteropTest.CallbackHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                        new global::Rustorb.Parameter(
+                            "message", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.String(0),
+                            (__out, __x) =>
+                            {
+                                __out.write_string(((string)__x!));
+                            },
+                            __in =>
+                            {
+                                string __v;
+                                __v = __in.read_string();
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::InteropTest.ICallback? __a_cb;
+                        __a_cb = global::InteropTest.CallbackHelper.read(__in);
+                        string __a_message;
+                        __a_message = __in.read_string();
+                        string __r = __t.CallBack(__a_cb, __a_message);
+                        __out.write_string(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "register_callback", false,
+                    null, null, null,
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "cb", global::Corba.ParameterMode.PARAM_IN, global::InteropTest.CallbackHelper.type(),
+                            (__out, __x) =>
+                            {
+                                global::InteropTest.CallbackHelper.write(__out, ((global::InteropTest.ICallback?)__x!));
+                            },
+                            __in =>
+                            {
+                                global::InteropTest.ICallback? __v;
+                                __v = global::InteropTest.CallbackHelper.read(__in);
+                                return __v;
+                            }
+                        ),
+                    },
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        global::InteropTest.ICallback? __a_cb;
+                        __a_cb = global::InteropTest.CallbackHelper.read(__in);
+                        __t.RegisterCallback(__a_cb);
+                    }),
+                new global::Rustorb.Operation(
+                    "trigger", false,
+                    global::Rustorb.TypeCodes.String(0),
+                    (__out, __x) =>
+                    {
+                        __out.write_string(((string)__x!));
+                    },
+                    __in =>
+                    {
+                        string __v;
+                        __v = __in.read_string();
+                        return __v;
+                    },
+                    new global::Rustorb.Parameter[]
+                    {
+                        new global::Rustorb.Parameter(
+                            "message", global::Corba.ParameterMode.PARAM_IN, global::Rustorb.TypeCodes.String(0),
+                            (__out, __x) =>
+                            {
+                                __out.write_string(((string)__x!));
+                            },
+                            __in =>
+                            {
+                                string __v;
+                                __v = __in.read_string();
+                                return __v;
+                            }
+                        ),
+                    },
+                    new global::Rustorb.OperationException[]
+                    {
+                        new global::Rustorb.OperationException(global::InteropTest.OopsHelper.type(), typeof(global::InteropTest.Oops), (__out, __e) => global::InteropTest.OopsHelper.write(__out, (global::InteropTest.Oops)__e), __in => global::InteropTest.OopsHelper.read(__in)),
+                    },
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        string __a_message;
+                        __a_message = __in.read_string();
+                        string __r = __t.Trigger(__a_message);
+                        __out.write_string(__r);
+                    }),
+                new global::Rustorb.Operation(
+                    "shutdown", true,
+                    null, null, null,
+                    global::System.Array.Empty<global::Rustorb.Parameter>(),
+                    global::System.Array.Empty<global::Rustorb.OperationException>(),
+                    (__s, __in, __out) =>
+                    {
+                        var __t = (global::InteropTest.IEchoOperations)__s;
+                        __t.Shutdown();
+                    }),
+            };
+            __ops = __o;
+            return __o;
+        }
     }
 
     /// <summary>The servant base of Echo: implement the operations of IEchoOperations.</summary>

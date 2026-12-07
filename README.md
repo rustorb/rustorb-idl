@@ -14,7 +14,8 @@ OpenRTM-aist uses it, for rustorb's `<rustorb/classic/CORBA.h>`; writes
 `<name>RC.h` / `<name>RC.cc`) and
 Java (`-bjava`, with the DDS types for rustorb-dds's Java binding of
 `-Wbdds` / `-Wbdds_only`) and C# (`-bcsharp`, the IDL4 to C# mapping for
-rustorb's .NET binding; `-Wbdotnet_naming` for the .NET naming scheme; with
+rustorb's .NET binding; `-Wbdotnet_naming` for the .NET naming scheme;
+`-Wboperations` for an operation table per interface; with
 the DDS types for rustorb-dds's .NET binding of `-Wbdds` / `-Wbdds_only`), C
 (`-bc`, the OMG C Language Mapping for rustorb's C binding, librustorb_c) and Ruby (`-bruby`, the OMG Ruby Language Mapping for rustorb's Ruby binding, the `rustorb` gem, with the DDS types for rustorb-dds's Ruby binding of `-Wbdds` / `-Wbdds_only`). With `-brust -Wbdds_only -Wbxtypes`, the
 `@DDSService` interfaces get clients and servers of DDS-RPC for rustorb-dds
