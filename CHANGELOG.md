@@ -6,6 +6,20 @@ rustorb/rustorb; see its CHANGELOG.md for them.
 
 ## [Unreleased]
 
+### Added
+
+- C#: `-Wboperations` also writes an operation table for each interface,
+  `<Name>Helper.operations()`: a `Rustorb.Operation` per operation and
+  attribute accessor of the interface and its bases, with the name on the
+  wire, oneway, the TypeCodes of the result and of the parameters, their
+  modes, the user exceptions, and delegates that read and write the
+  values and call the operation on an `I<Name>Operations`
+  implementation. It is the .NET counterpart of the `Rustorb::Operation`
+  tables of `-bruby`, for code that carries requests as plain CDR without
+  stubs and skeletons (OpenRTM-aist's service ports for .NET,
+  rustorb/rustorb#286). Needs the runtime of rustorb with
+  `Rustorb.Operation`. Off by default.
+
 ## [0.8.0] - 2026-12-06
 
 ### Added
