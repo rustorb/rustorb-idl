@@ -6,6 +6,8 @@ rustorb/rustorb; see its CHANGELOG.md for them.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-07
+
 ### Added
 
 - C#: `-Wboperations` also writes an operation table for each interface,
