@@ -1,0 +1,1215 @@
+{
+  "rustorb_ifr": 1,
+  "generator": "rustorb-idl",
+  "source": "InteropTest.idl",
+  "definitions": [
+    {
+      "kind": "module",
+      "name": "InteropTest",
+      "id": "IDL:rustorb.org/InteropTest:1.0",
+      "version": "1.0",
+      "contents": [
+        {
+          "kind": "constant",
+          "name": "MAGIC",
+          "id": "IDL:rustorb.org/InteropTest/MAGIC:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "type": {
+            "kind": "long"
+          },
+          "value": 1381323604
+        },
+        {
+          "kind": "alias",
+          "name": "LongSeq",
+          "id": "IDL:rustorb.org/InteropTest/LongSeq:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "type": {
+            "kind": "sequence",
+            "bound": 0,
+            "element": {
+              "kind": "long"
+            }
+          }
+        },
+        {
+          "kind": "alias",
+          "name": "StringSeq",
+          "id": "IDL:rustorb.org/InteropTest/StringSeq:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "type": {
+            "kind": "sequence",
+            "bound": 0,
+            "element": {
+              "kind": "string"
+            }
+          }
+        },
+        {
+          "kind": "alias",
+          "name": "OctetSeq",
+          "id": "IDL:rustorb.org/InteropTest/OctetSeq:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "type": {
+            "kind": "sequence",
+            "bound": 0,
+            "element": {
+              "kind": "octet"
+            }
+          }
+        },
+        {
+          "kind": "alias",
+          "name": "LongArray",
+          "id": "IDL:rustorb.org/InteropTest/LongArray:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "type": {
+            "kind": "array",
+            "length": 4,
+            "element": {
+              "kind": "long"
+            }
+          }
+        },
+        {
+          "kind": "alias",
+          "name": "Matrix",
+          "id": "IDL:rustorb.org/InteropTest/Matrix:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "type": {
+            "kind": "array",
+            "length": 2,
+            "element": {
+              "kind": "array",
+              "length": 3,
+              "element": {
+                "kind": "double"
+              }
+            }
+          }
+        },
+        {
+          "kind": "enum",
+          "name": "Color",
+          "id": "IDL:rustorb.org/InteropTest/Color:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "members": [
+            "RED",
+            "GREEN",
+            "BLUE"
+          ]
+        },
+        {
+          "kind": "struct",
+          "name": "Point",
+          "id": "IDL:rustorb.org/InteropTest/Point:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "members": [
+            {
+              "name": "x",
+              "type": {
+                "kind": "double"
+              }
+            },
+            {
+              "name": "y",
+              "type": {
+                "kind": "double"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "struct",
+          "name": "Record",
+          "id": "IDL:rustorb.org/InteropTest/Record:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "members": [
+            {
+              "name": "id",
+              "type": {
+                "kind": "long"
+              }
+            },
+            {
+              "name": "name",
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "hue",
+              "type": {
+                "ref": "IDL:rustorb.org/InteropTest/Color:1.0"
+              }
+            },
+            {
+              "name": "pos",
+              "type": {
+                "ref": "IDL:rustorb.org/InteropTest/Point:1.0"
+              }
+            },
+            {
+              "name": "values",
+              "type": {
+                "ref": "IDL:rustorb.org/InteropTest/LongSeq:1.0"
+              }
+            },
+            {
+              "name": "active",
+              "type": {
+                "kind": "boolean"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "alias",
+          "name": "RecordSeq",
+          "id": "IDL:rustorb.org/InteropTest/RecordSeq:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "type": {
+            "kind": "sequence",
+            "bound": 0,
+            "element": {
+              "ref": "IDL:rustorb.org/InteropTest/Record:1.0"
+            }
+          }
+        },
+        {
+          "kind": "union",
+          "name": "Value",
+          "id": "IDL:rustorb.org/InteropTest/Value:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "discriminator": {
+            "kind": "long"
+          },
+          "members": [
+            {
+              "name": "l",
+              "type": {
+                "kind": "long"
+              },
+              "labels": [
+                1
+              ]
+            },
+            {
+              "name": "s",
+              "type": {
+                "kind": "string"
+              },
+              "labels": [
+                2
+              ]
+            },
+            {
+              "name": "p",
+              "type": {
+                "ref": "IDL:rustorb.org/InteropTest/Point:1.0"
+              },
+              "labels": [
+                3
+              ]
+            },
+            {
+              "name": "seq",
+              "type": {
+                "ref": "IDL:rustorb.org/InteropTest/LongSeq:1.0"
+              },
+              "labels": [
+                4,
+                5
+              ]
+            },
+            {
+              "name": "flag",
+              "type": {
+                "kind": "boolean"
+              },
+              "labels": [],
+              "default": true
+            }
+          ]
+        },
+        {
+          "kind": "union",
+          "name": "Shade",
+          "id": "IDL:rustorb.org/InteropTest/Shade:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "discriminator": {
+            "ref": "IDL:rustorb.org/InteropTest/Color:1.0"
+          },
+          "members": [
+            {
+              "name": "level",
+              "type": {
+                "kind": "octet"
+              },
+              "labels": [
+                "RED"
+              ]
+            },
+            {
+              "name": "label",
+              "type": {
+                "kind": "string"
+              },
+              "labels": [
+                "GREEN"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "exception",
+          "name": "Oops",
+          "id": "IDL:rustorb.org/InteropTest/Oops:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "members": [
+            {
+              "name": "code",
+              "type": {
+                "kind": "long"
+              }
+            },
+            {
+              "name": "reason",
+              "type": {
+                "kind": "string"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "exception",
+          "name": "DivideByZero",
+          "id": "IDL:rustorb.org/InteropTest/DivideByZero:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "members": []
+        },
+        {
+          "kind": "interface",
+          "name": "Callback",
+          "id": "IDL:rustorb.org/InteropTest/Callback:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "bases": [],
+          "contents": [
+            {
+              "kind": "operation",
+              "name": "notify",
+              "id": "IDL:rustorb.org/InteropTest/Callback/notify:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "string"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "message",
+                  "type": {
+                    "kind": "string"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            }
+          ]
+        },
+        {
+          "kind": "interface",
+          "name": "Echo",
+          "id": "IDL:rustorb.org/InteropTest/Echo:1.0",
+          "version": "1.0",
+          "file": "InteropTest.idl",
+          "bases": [],
+          "contents": [
+            {
+              "kind": "operation",
+              "name": "echo_boolean",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_boolean:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "boolean"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "boolean"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_octet",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_octet:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "octet"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "octet"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_char",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_char:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "char"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "char"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_wchar",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_wchar:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "wchar"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "wchar"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_short",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_short:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "short"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "short"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_ushort",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_ushort:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "ushort"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "ushort"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_long",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_long:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "long"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "long"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_ulong",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_ulong:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "ulong"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "ulong"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_longlong",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_longlong:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "longlong"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "longlong"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_ulonglong",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_ulonglong:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "ulonglong"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "ulonglong"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_float",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_float:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "float"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "float"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_double",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_double:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "double"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "double"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_string",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_string:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "string"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "string"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_wstring",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_wstring:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "wstring"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "kind": "wstring"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_color",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_color:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/Color:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/Color:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_point",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_point:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/Point:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/Point:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_record",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_record:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/Record:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/Record:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_records",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_records:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/RecordSeq:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/RecordSeq:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_value",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_value:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/Value:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/Value:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_shade",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_shade:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/Shade:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/Shade:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_long_array",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_long_array:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/LongArray:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/LongArray:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_matrix",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_matrix:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/Matrix:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/Matrix:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_long_seq",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_long_seq:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/LongSeq:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/LongSeq:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_string_seq",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_string_seq:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/StringSeq:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/StringSeq:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_octets",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_octets:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/OctetSeq:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "v",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/OctetSeq:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "swap",
+              "id": "IDL:rustorb.org/InteropTest/Echo/swap:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "long"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "a",
+                  "type": {
+                    "kind": "long"
+                  },
+                  "mode": "inout"
+                },
+                {
+                  "name": "b",
+                  "type": {
+                    "kind": "long"
+                  },
+                  "mode": "inout"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "divide",
+              "id": "IDL:rustorb.org/InteropTest/Echo/divide:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "long"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "a",
+                  "type": {
+                    "kind": "long"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "b",
+                  "type": {
+                    "kind": "long"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "remainder",
+                  "type": {
+                    "kind": "long"
+                  },
+                  "mode": "out"
+                }
+              ],
+              "exceptions": [
+                "IDL:rustorb.org/InteropTest/DivideByZero:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "make",
+              "id": "IDL:rustorb.org/InteropTest/Echo/make:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "x",
+                  "type": {
+                    "kind": "long"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "p",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/Point:1.0"
+                  },
+                  "mode": "out"
+                },
+                {
+                  "name": "r",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/Record:1.0"
+                  },
+                  "mode": "out"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "fail",
+              "id": "IDL:rustorb.org/InteropTest/Echo/fail:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "code",
+                  "type": {
+                    "kind": "long"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "reason",
+                  "type": {
+                    "kind": "string"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [
+                "IDL:rustorb.org/InteropTest/Oops:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "fail_system",
+              "id": "IDL:rustorb.org/InteropTest/Echo/fail_system:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "attribute",
+              "name": "counter",
+              "id": "IDL:rustorb.org/InteropTest/Echo/counter:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "long"
+              },
+              "mode": "normal",
+              "get_exceptions": [],
+              "put_exceptions": []
+            },
+            {
+              "kind": "attribute",
+              "name": "name",
+              "id": "IDL:rustorb.org/InteropTest/Echo/name:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "string"
+              },
+              "mode": "readonly",
+              "get_exceptions": [],
+              "put_exceptions": []
+            },
+            {
+              "kind": "operation",
+              "name": "post",
+              "id": "IDL:rustorb.org/InteropTest/Echo/post:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "oneway",
+              "params": [
+                {
+                  "name": "message",
+                  "type": {
+                    "kind": "string"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "posted",
+              "id": "IDL:rustorb.org/InteropTest/Echo/posted:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/StringSeq:1.0"
+              },
+              "mode": "normal",
+              "params": [],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "self_ref",
+              "id": "IDL:rustorb.org/InteropTest/Echo/self_ref:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/Echo:1.0"
+              },
+              "mode": "normal",
+              "params": [],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_ref",
+              "id": "IDL:rustorb.org/InteropTest/Echo/echo_ref:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/InteropTest/Echo:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "other",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/Echo:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "is_nil",
+              "id": "IDL:rustorb.org/InteropTest/Echo/is_nil:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "boolean"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "other",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/Echo:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "call_back",
+              "id": "IDL:rustorb.org/InteropTest/Echo/call_back:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "string"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "cb",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/Callback:1.0"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "message",
+                  "type": {
+                    "kind": "string"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "register_callback",
+              "id": "IDL:rustorb.org/InteropTest/Echo/register_callback:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "cb",
+                  "type": {
+                    "ref": "IDL:rustorb.org/InteropTest/Callback:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "trigger",
+              "id": "IDL:rustorb.org/InteropTest/Echo/trigger:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "string"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "message",
+                  "type": {
+                    "kind": "string"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [
+                "IDL:rustorb.org/InteropTest/Oops:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "shutdown",
+              "id": "IDL:rustorb.org/InteropTest/Echo/shutdown:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "oneway",
+              "params": [],
+              "exceptions": [],
+              "contexts": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

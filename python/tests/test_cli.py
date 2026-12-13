@@ -58,6 +58,7 @@ class OutputDirectoryTest(unittest.TestCase):
                 ("c++11", "Echo.hh"),
                 ("java", os.path.join("Example", "Echo.java")),
                 ("rust", "echo.rs"),
+                ("ifr", "Echo.ifr.json"),
             ):
                 with self.subTest(backend=backend):
                     outdir = os.path.join(d, backend, "nested", "gen")

@@ -57,6 +57,9 @@ class GoldenTest(unittest.TestCase):
     def test_csharp(self):
         self.check("csharp")
 
+    def test_ifr(self):
+        self.check("ifr")
+
 
 if __name__ == "__main__":
     unittest.main()

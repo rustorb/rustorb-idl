@@ -16,6 +16,10 @@ The options follow omniidl where they mean the same thing:
                     binding (librustorb_c)
   -bruby            Ruby stubs and skeletons (OMG Ruby mapping, FooC.rb and
                     FooS.rb), for rustorb's Ruby binding (the rustorb gem)
+  -bifr             an IFR data file, Foo.ifr.json: the definitions of the
+                    file and the files it includes, for rustorb's Interface
+                    Repository (rustorb-ifr; rustorb's
+                    docs/interface-repository.md)
   -I DIR            look for #include files in DIR
   -D NAME[=VALUE]   define a preprocessor macro
   -C DIR            write the output under DIR (default: the current directory)
@@ -94,6 +98,7 @@ from . import cxx_dds
 from . import java_dds
 from . import csharp_dds
 from . import frontend
+from . import ifr_backend
 from . import java_backend
 from . import python_backend
 from . import python_dds
@@ -114,7 +119,7 @@ def parse_args(argv):
         add_help=True,
     )
     ap.add_argument(
-        "-b", dest="backend", required=True, metavar="BACKEND", help="the backend: python, c++11, cxx, java, rust, csharp, c or ruby"
+        "-b", dest="backend", required=True, metavar="BACKEND", help="the backend: python, c++11, cxx, java, rust, csharp, c, ruby or ifr"
     )
     ap.add_argument("-I", dest="include", action="append", default=[], metavar="DIR")
     ap.add_argument("-D", dest="define", action="append", default=[], metavar="NAME[=VALUE]")
@@ -153,9 +158,11 @@ def main(argv=None):
         backend, options = c_backend, c_backend.Options()
     elif args.backend in ("ruby", "rb"):
         backend, options = ruby_backend, ruby_backend.Options()
+    elif args.backend == "ifr":
+        backend, options = ifr_backend, ifr_backend.Options()
     else:
         sys.stderr.write(
-            "rustorb-idl: unknown backend %r (python, c++11, cxx, java, rust, csharp, c and ruby are available)\n" % args.backend
+            "rustorb-idl: unknown backend %r (python, c++11, cxx, java, rust, csharp, c, ruby and ifr are available)\n" % args.backend
         )
         return 2
     ami = False
@@ -163,6 +170,9 @@ def main(argv=None):
         if opt == "bami":
             if backend is rust_backend:
                 sys.stderr.write("rustorb-idl: -Wbami is not for rust: use the op_async methods of the stubs\n")
+                return 2
+            if backend is ifr_backend:
+                sys.stderr.write("rustorb-idl: -Wbami is not for ifr\n")
                 return 2
             ami = True
         elif backend is python_backend and opt.startswith("bglobal="):
@@ -281,6 +291,8 @@ def main(argv=None):
                 generator = ruby_backend.RubyBackend(spec, options)
             elif backend is classic_backend:
                 generator = classic_backend.ClassicBackend(spec, options)
+            elif backend is ifr_backend:
+                generator = ifr_backend.IfrBackend(spec, options)
             else:
                 generator = cxx_backend.CxxBackend(spec, options)
             os.makedirs(args.outdir, exist_ok=True)

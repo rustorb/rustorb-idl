@@ -1,0 +1,149 @@
+// What rustorb-idl -bifr writes for each kind of definition (the IFR data
+// file of rustorb's docs/interface-repository.md).
+
+#include "IfrIncluded.idl"
+
+const long GLOBAL_LIMIT = 10;
+
+#pragma prefix "rustorb.org"
+
+// A module reopened from the included file: one module in the data file.
+module IfrCommon {
+  struct TimedLong {
+    Time tm;
+    long data;
+  };
+};
+
+module IfrMapping {
+
+  // --- constants ---
+  const short C_SHORT = -3;
+  const unsigned short C_USHORT = 3;
+  const long C_LONG = 1 << 20;
+  const unsigned long C_ULONG = 4000000000;
+  const long long C_LONGLONG = -9000000000;
+  const unsigned long long C_ULONGLONG = 18000000000000000000;
+  const float C_FLOAT = 1.5;
+  const double C_DOUBLE = 1.0 / 4.0;
+  const long double C_LONGDOUBLE = 2.5;
+  const boolean C_TRUE = TRUE;
+  const char C_CHAR = 'x';
+  const wchar C_WCHAR = L'y';
+  const string C_STRING = "quote \" and backslash \\";
+  const wstring C_WSTRING = L"wide";
+  const octet C_OCTET = 255;
+  const fixed C_FIXED = 12.50d;
+
+  enum Color { RED, GREEN, BLUE };
+  const Color C_ENUM = GREEN;
+  typedef long Length;
+  const Length C_ALIASED = 7;
+
+  // --- types without a name ---
+  typedef string<8> Name8;
+  typedef wstring<4> WName4;
+  typedef sequence<long> Longs;
+  typedef sequence<IfrCommon::Time, 4> Times4;
+  typedef long Matrix[2][3];
+  typedef fixed<9, 2> Money;
+  typedef any AnyAlias;
+  typedef Object ObjAlias;
+  typedef CORBA::TypeCode TcAlias;
+
+  // --- structs, unions, exceptions ---
+  struct Node;
+  struct Node {
+    struct Payload {
+      long value;
+    } payload;
+    sequence<Node> children;
+  };
+
+  union ByColor switch (Color) {
+    case RED:
+    case GREEN: long rg;
+    case BLUE: string blue;
+  };
+
+  union ByLong switch (long) {
+    case 1: Name8 one;
+    case -2: Longs two;
+    default: Times4 other;
+  };
+
+  union ByChar switch (char) {
+    case 'a': long a;
+  };
+
+  union ByBool switch (boolean) {
+    case TRUE: long yes;
+  };
+
+  exception Failed {
+    string reason;
+    long code;
+  };
+
+  exception Empty {};
+
+  // --- interfaces ---
+  interface Base;
+
+  interface Base {
+    typedef sequence<string> Names;
+    const long LIMIT = 4;
+    exception Inner { long why; };
+
+    long op(in long a, out string b, inout Matrix c) raises (Failed, Inner);
+    oneway void notify(in Names names);
+    void with_context() context ("APP", "USER*");
+    attribute long counter getraises (Failed) setraises (Inner);
+    readonly attribute Names known raises (Failed);
+    readonly attribute long plain;
+  };
+
+  abstract interface Shape {
+    double area();
+  };
+
+  local interface Helper : Shape {
+    void help();
+  };
+
+  interface Derived : Base, Shape {
+    Base peer(in Base other);
+  };
+
+  #pragma version Derived 2.1
+
+  // --- valuetypes ---
+  valuetype Point {
+    public long x;
+    private long y;
+    factory create(in long x, in long y) raises (Failed);
+    long sum();
+  };
+
+  abstract valuetype Printable {
+    string print();
+  };
+
+  valuetype Point3 : truncatable Point, Printable supports Base {
+    public long z;
+  };
+
+  custom valuetype Packed {
+    public octet tag;
+  };
+
+  valuetype LongBox long;
+  valuetype NameBox Name8;
+
+  struct WithValues {
+    Point p;
+    ValueBase any_value;
+  };
+
+  native Handle;
+};

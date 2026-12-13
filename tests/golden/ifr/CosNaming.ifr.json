@@ -1,0 +1,677 @@
+{
+  "rustorb_ifr": 1,
+  "generator": "rustorb-idl",
+  "source": "CosNaming.idl",
+  "definitions": [
+    {
+      "kind": "module",
+      "name": "CosNaming",
+      "id": "IDL:omg.org/CosNaming:1.0",
+      "version": "1.0",
+      "contents": [
+        {
+          "kind": "alias",
+          "name": "Istring",
+          "id": "IDL:omg.org/CosNaming/Istring:1.0",
+          "version": "1.0",
+          "file": "CosNaming.idl",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "kind": "struct",
+          "name": "NameComponent",
+          "id": "IDL:omg.org/CosNaming/NameComponent:1.0",
+          "version": "1.0",
+          "file": "CosNaming.idl",
+          "members": [
+            {
+              "name": "id",
+              "type": {
+                "ref": "IDL:omg.org/CosNaming/Istring:1.0"
+              }
+            },
+            {
+              "name": "kind",
+              "type": {
+                "ref": "IDL:omg.org/CosNaming/Istring:1.0"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "alias",
+          "name": "Name",
+          "id": "IDL:omg.org/CosNaming/Name:1.0",
+          "version": "1.0",
+          "file": "CosNaming.idl",
+          "type": {
+            "kind": "sequence",
+            "bound": 0,
+            "element": {
+              "ref": "IDL:omg.org/CosNaming/NameComponent:1.0"
+            }
+          }
+        },
+        {
+          "kind": "enum",
+          "name": "BindingType",
+          "id": "IDL:omg.org/CosNaming/BindingType:1.0",
+          "version": "1.0",
+          "file": "CosNaming.idl",
+          "members": [
+            "nobject",
+            "ncontext"
+          ]
+        },
+        {
+          "kind": "struct",
+          "name": "Binding",
+          "id": "IDL:omg.org/CosNaming/Binding:1.0",
+          "version": "1.0",
+          "file": "CosNaming.idl",
+          "members": [
+            {
+              "name": "binding_name",
+              "type": {
+                "ref": "IDL:omg.org/CosNaming/Name:1.0"
+              }
+            },
+            {
+              "name": "binding_type",
+              "type": {
+                "ref": "IDL:omg.org/CosNaming/BindingType:1.0"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "alias",
+          "name": "BindingList",
+          "id": "IDL:omg.org/CosNaming/BindingList:1.0",
+          "version": "1.0",
+          "file": "CosNaming.idl",
+          "type": {
+            "kind": "sequence",
+            "bound": 0,
+            "element": {
+              "ref": "IDL:omg.org/CosNaming/Binding:1.0"
+            }
+          }
+        },
+        {
+          "kind": "interface",
+          "name": "NamingContext",
+          "id": "IDL:omg.org/CosNaming/NamingContext:1.0",
+          "version": "1.0",
+          "file": "CosNaming.idl",
+          "bases": [],
+          "contents": [
+            {
+              "kind": "enum",
+              "name": "NotFoundReason",
+              "id": "IDL:omg.org/CosNaming/NamingContext/NotFoundReason:1.0",
+              "version": "1.0",
+              "members": [
+                "missing_node",
+                "not_context",
+                "not_object"
+              ]
+            },
+            {
+              "kind": "exception",
+              "name": "NotFound",
+              "id": "IDL:omg.org/CosNaming/NamingContext/NotFound:1.0",
+              "version": "1.0",
+              "members": [
+                {
+                  "name": "why",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/NamingContext/NotFoundReason:1.0"
+                  }
+                },
+                {
+                  "name": "rest_of_name",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/Name:1.0"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "exception",
+              "name": "CannotProceed",
+              "id": "IDL:omg.org/CosNaming/NamingContext/CannotProceed:1.0",
+              "version": "1.0",
+              "members": [
+                {
+                  "name": "cxt",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/NamingContext:1.0"
+                  }
+                },
+                {
+                  "name": "rest_of_name",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/Name:1.0"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "exception",
+              "name": "InvalidName",
+              "id": "IDL:omg.org/CosNaming/NamingContext/InvalidName:1.0",
+              "version": "1.0",
+              "members": []
+            },
+            {
+              "kind": "exception",
+              "name": "AlreadyBound",
+              "id": "IDL:omg.org/CosNaming/NamingContext/AlreadyBound:1.0",
+              "version": "1.0",
+              "members": []
+            },
+            {
+              "kind": "exception",
+              "name": "NotEmpty",
+              "id": "IDL:omg.org/CosNaming/NamingContext/NotEmpty:1.0",
+              "version": "1.0",
+              "members": []
+            },
+            {
+              "kind": "operation",
+              "name": "bind",
+              "id": "IDL:omg.org/CosNaming/NamingContext/bind:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "n",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/Name:1.0"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "obj",
+                  "type": {
+                    "kind": "objref"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [
+                "IDL:omg.org/CosNaming/NamingContext/NotFound:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/CannotProceed:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/InvalidName:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/AlreadyBound:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "rebind",
+              "id": "IDL:omg.org/CosNaming/NamingContext/rebind:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "n",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/Name:1.0"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "obj",
+                  "type": {
+                    "kind": "objref"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [
+                "IDL:omg.org/CosNaming/NamingContext/NotFound:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/CannotProceed:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/InvalidName:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "bind_context",
+              "id": "IDL:omg.org/CosNaming/NamingContext/bind_context:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "n",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/Name:1.0"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "nc",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/NamingContext:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [
+                "IDL:omg.org/CosNaming/NamingContext/NotFound:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/CannotProceed:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/InvalidName:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/AlreadyBound:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "rebind_context",
+              "id": "IDL:omg.org/CosNaming/NamingContext/rebind_context:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "n",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/Name:1.0"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "nc",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/NamingContext:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [
+                "IDL:omg.org/CosNaming/NamingContext/NotFound:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/CannotProceed:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/InvalidName:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "resolve",
+              "id": "IDL:omg.org/CosNaming/NamingContext/resolve:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "objref"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "n",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/Name:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [
+                "IDL:omg.org/CosNaming/NamingContext/NotFound:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/CannotProceed:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/InvalidName:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "unbind",
+              "id": "IDL:omg.org/CosNaming/NamingContext/unbind:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "n",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/Name:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [
+                "IDL:omg.org/CosNaming/NamingContext/NotFound:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/CannotProceed:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/InvalidName:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "new_context",
+              "id": "IDL:omg.org/CosNaming/NamingContext/new_context:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:omg.org/CosNaming/NamingContext:1.0"
+              },
+              "mode": "normal",
+              "params": [],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "bind_new_context",
+              "id": "IDL:omg.org/CosNaming/NamingContext/bind_new_context:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:omg.org/CosNaming/NamingContext:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "n",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/Name:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [
+                "IDL:omg.org/CosNaming/NamingContext/NotFound:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/AlreadyBound:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/CannotProceed:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/InvalidName:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "destroy",
+              "id": "IDL:omg.org/CosNaming/NamingContext/destroy:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [],
+              "exceptions": [
+                "IDL:omg.org/CosNaming/NamingContext/NotEmpty:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "list",
+              "id": "IDL:omg.org/CosNaming/NamingContext/list:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "how_many",
+                  "type": {
+                    "kind": "ulong"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "bl",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/BindingList:1.0"
+                  },
+                  "mode": "out"
+                },
+                {
+                  "name": "bi",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/BindingIterator:1.0"
+                  },
+                  "mode": "out"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            }
+          ]
+        },
+        {
+          "kind": "interface",
+          "name": "BindingIterator",
+          "id": "IDL:omg.org/CosNaming/BindingIterator:1.0",
+          "version": "1.0",
+          "file": "CosNaming.idl",
+          "bases": [],
+          "contents": [
+            {
+              "kind": "operation",
+              "name": "next_one",
+              "id": "IDL:omg.org/CosNaming/BindingIterator/next_one:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "boolean"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "b",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/Binding:1.0"
+                  },
+                  "mode": "out"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "next_n",
+              "id": "IDL:omg.org/CosNaming/BindingIterator/next_n:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "boolean"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "how_many",
+                  "type": {
+                    "kind": "ulong"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "bl",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/BindingList:1.0"
+                  },
+                  "mode": "out"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "destroy",
+              "id": "IDL:omg.org/CosNaming/BindingIterator/destroy:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [],
+              "exceptions": [],
+              "contexts": []
+            }
+          ]
+        },
+        {
+          "kind": "interface",
+          "name": "NamingContextExt",
+          "id": "IDL:omg.org/CosNaming/NamingContextExt:1.0",
+          "version": "1.0",
+          "file": "CosNaming.idl",
+          "bases": [
+            "IDL:omg.org/CosNaming/NamingContext:1.0"
+          ],
+          "contents": [
+            {
+              "kind": "alias",
+              "name": "StringName",
+              "id": "IDL:omg.org/CosNaming/NamingContextExt/StringName:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "kind": "alias",
+              "name": "Address",
+              "id": "IDL:omg.org/CosNaming/NamingContextExt/Address:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "kind": "alias",
+              "name": "URLString",
+              "id": "IDL:omg.org/CosNaming/NamingContextExt/URLString:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "kind": "operation",
+              "name": "to_string",
+              "id": "IDL:omg.org/CosNaming/NamingContextExt/to_string:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:omg.org/CosNaming/NamingContextExt/StringName:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "n",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/Name:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [
+                "IDL:omg.org/CosNaming/NamingContext/InvalidName:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "to_name",
+              "id": "IDL:omg.org/CosNaming/NamingContextExt/to_name:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:omg.org/CosNaming/Name:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "sn",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/NamingContextExt/StringName:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [
+                "IDL:omg.org/CosNaming/NamingContext/InvalidName:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "exception",
+              "name": "InvalidAddress",
+              "id": "IDL:omg.org/CosNaming/NamingContextExt/InvalidAddress:1.0",
+              "version": "1.0",
+              "members": []
+            },
+            {
+              "kind": "operation",
+              "name": "to_url",
+              "id": "IDL:omg.org/CosNaming/NamingContextExt/to_url:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:omg.org/CosNaming/NamingContextExt/URLString:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "addr",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/NamingContextExt/Address:1.0"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "sn",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/NamingContextExt/StringName:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [
+                "IDL:omg.org/CosNaming/NamingContextExt/InvalidAddress:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/InvalidName:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "resolve_str",
+              "id": "IDL:omg.org/CosNaming/NamingContextExt/resolve_str:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "objref"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "n",
+                  "type": {
+                    "ref": "IDL:omg.org/CosNaming/NamingContextExt/StringName:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [
+                "IDL:omg.org/CosNaming/NamingContext/NotFound:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/CannotProceed:1.0",
+                "IDL:omg.org/CosNaming/NamingContext/InvalidName:1.0"
+              ],
+              "contexts": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
