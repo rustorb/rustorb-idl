@@ -50,6 +50,10 @@ CASES = [
     ("ruby", ["-bruby"], "interop/InteropTest.idl"),
     ("ruby", ["-bruby", "-Wbdds_only"], "DdsMapping.idl"),
     ("ruby", ["-bruby", "-Wbdds"], "DdsCorba.idl"),
+    ("ifr", ["-bifr"], "IfrMapping.idl"),
+    ("ifr", ["-bifr"], "CosNaming.idl"),
+    ("ifr", ["-bifr"], "interop/InteropTest.idl"),
+    ("ifr", ["-bifr"], "interop/ValueTest.idl"),
 ]
 
 

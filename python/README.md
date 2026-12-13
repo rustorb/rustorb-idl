@@ -12,6 +12,8 @@ stubs and skeletons for:
 - `-brust`: Rust (for `rustorb-core`; or `rustorb-codegen` in `build.rs`)
 - `-bc++11`: the IDL to C++11 mapping (for the rustorb C++ binding)
 - `-bjava`: the IDL to Java mapping (for the rustorb Java binding)
+- `-bifr`: not code but `Foo.ifr.json`, the definitions of `Foo.idl` and the
+  files it includes, for rustorb's Interface Repository (rustorb-ifr)
 
 `-Wbami` adds the `AMI_<I>Handler` interfaces of callback AMI (python,
 c++11, java), and in Python the `sendc_` operations of the stubs.

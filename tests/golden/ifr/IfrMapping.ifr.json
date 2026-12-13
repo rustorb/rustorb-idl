@@ -1,0 +1,1038 @@
+{
+  "rustorb_ifr": 1,
+  "generator": "rustorb-idl",
+  "source": "IfrMapping.idl",
+  "definitions": [
+    {
+      "kind": "module",
+      "name": "IfrCommon",
+      "id": "IDL:IfrCommon:1.0",
+      "version": "1.0",
+      "contents": [
+        {
+          "kind": "struct",
+          "name": "Time",
+          "id": "IDL:IfrCommon/Time:1.0",
+          "version": "1.0",
+          "file": "IfrIncluded.idl",
+          "members": [
+            {
+              "name": "sec",
+              "type": {
+                "kind": "ulong"
+              }
+            },
+            {
+              "name": "nsec",
+              "type": {
+                "kind": "ulong"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "struct",
+          "name": "TimedLong",
+          "id": "IDL:rustorb.org/IfrCommon/TimedLong:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "members": [
+            {
+              "name": "tm",
+              "type": {
+                "ref": "IDL:IfrCommon/Time:1.0"
+              }
+            },
+            {
+              "name": "data",
+              "type": {
+                "kind": "long"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "GLOBAL_LIMIT",
+      "id": "IDL:GLOBAL_LIMIT:1.0",
+      "version": "1.0",
+      "file": "IfrMapping.idl",
+      "type": {
+        "kind": "long"
+      },
+      "value": 10
+    },
+    {
+      "kind": "module",
+      "name": "IfrMapping",
+      "id": "IDL:rustorb.org/IfrMapping:1.0",
+      "version": "1.0",
+      "contents": [
+        {
+          "kind": "constant",
+          "name": "C_SHORT",
+          "id": "IDL:rustorb.org/IfrMapping/C_SHORT:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "short"
+          },
+          "value": -3
+        },
+        {
+          "kind": "constant",
+          "name": "C_USHORT",
+          "id": "IDL:rustorb.org/IfrMapping/C_USHORT:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "ushort"
+          },
+          "value": 3
+        },
+        {
+          "kind": "constant",
+          "name": "C_LONG",
+          "id": "IDL:rustorb.org/IfrMapping/C_LONG:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "long"
+          },
+          "value": 1048576
+        },
+        {
+          "kind": "constant",
+          "name": "C_ULONG",
+          "id": "IDL:rustorb.org/IfrMapping/C_ULONG:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "ulong"
+          },
+          "value": 4000000000
+        },
+        {
+          "kind": "constant",
+          "name": "C_LONGLONG",
+          "id": "IDL:rustorb.org/IfrMapping/C_LONGLONG:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "longlong"
+          },
+          "value": "-9000000000"
+        },
+        {
+          "kind": "constant",
+          "name": "C_ULONGLONG",
+          "id": "IDL:rustorb.org/IfrMapping/C_ULONGLONG:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "ulonglong"
+          },
+          "value": "18000000000000000000"
+        },
+        {
+          "kind": "constant",
+          "name": "C_FLOAT",
+          "id": "IDL:rustorb.org/IfrMapping/C_FLOAT:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "float"
+          },
+          "value": 1.5
+        },
+        {
+          "kind": "constant",
+          "name": "C_DOUBLE",
+          "id": "IDL:rustorb.org/IfrMapping/C_DOUBLE:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "double"
+          },
+          "value": 0.25
+        },
+        {
+          "kind": "constant",
+          "name": "C_LONGDOUBLE",
+          "id": "IDL:rustorb.org/IfrMapping/C_LONGDOUBLE:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "longdouble"
+          },
+          "value": 2.5
+        },
+        {
+          "kind": "constant",
+          "name": "C_TRUE",
+          "id": "IDL:rustorb.org/IfrMapping/C_TRUE:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "boolean"
+          },
+          "value": true
+        },
+        {
+          "kind": "constant",
+          "name": "C_CHAR",
+          "id": "IDL:rustorb.org/IfrMapping/C_CHAR:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "char"
+          },
+          "value": "x"
+        },
+        {
+          "kind": "constant",
+          "name": "C_WCHAR",
+          "id": "IDL:rustorb.org/IfrMapping/C_WCHAR:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "wchar"
+          },
+          "value": "y"
+        },
+        {
+          "kind": "constant",
+          "name": "C_STRING",
+          "id": "IDL:rustorb.org/IfrMapping/C_STRING:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "string"
+          },
+          "value": "quote \" and backslash \\"
+        },
+        {
+          "kind": "constant",
+          "name": "C_WSTRING",
+          "id": "IDL:rustorb.org/IfrMapping/C_WSTRING:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "wstring"
+          },
+          "value": "wide"
+        },
+        {
+          "kind": "constant",
+          "name": "C_OCTET",
+          "id": "IDL:rustorb.org/IfrMapping/C_OCTET:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "octet"
+          },
+          "value": 255
+        },
+        {
+          "kind": "constant",
+          "name": "C_FIXED",
+          "id": "IDL:rustorb.org/IfrMapping/C_FIXED:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "fixed",
+            "digits": 4,
+            "scale": 2
+          },
+          "value": "12.50"
+        },
+        {
+          "kind": "enum",
+          "name": "Color",
+          "id": "IDL:rustorb.org/IfrMapping/Color:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "members": [
+            "RED",
+            "GREEN",
+            "BLUE"
+          ]
+        },
+        {
+          "kind": "constant",
+          "name": "C_ENUM",
+          "id": "IDL:rustorb.org/IfrMapping/C_ENUM:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "ref": "IDL:rustorb.org/IfrMapping/Color:1.0"
+          },
+          "value": "GREEN"
+        },
+        {
+          "kind": "alias",
+          "name": "Length",
+          "id": "IDL:rustorb.org/IfrMapping/Length:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "long"
+          }
+        },
+        {
+          "kind": "constant",
+          "name": "C_ALIASED",
+          "id": "IDL:rustorb.org/IfrMapping/C_ALIASED:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "ref": "IDL:rustorb.org/IfrMapping/Length:1.0"
+          },
+          "value": 7
+        },
+        {
+          "kind": "alias",
+          "name": "Name8",
+          "id": "IDL:rustorb.org/IfrMapping/Name8:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "string",
+            "bound": 8
+          }
+        },
+        {
+          "kind": "alias",
+          "name": "WName4",
+          "id": "IDL:rustorb.org/IfrMapping/WName4:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "wstring",
+            "bound": 4
+          }
+        },
+        {
+          "kind": "alias",
+          "name": "Longs",
+          "id": "IDL:rustorb.org/IfrMapping/Longs:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "sequence",
+            "bound": 0,
+            "element": {
+              "kind": "long"
+            }
+          }
+        },
+        {
+          "kind": "alias",
+          "name": "Times4",
+          "id": "IDL:rustorb.org/IfrMapping/Times4:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "sequence",
+            "bound": 4,
+            "element": {
+              "ref": "IDL:IfrCommon/Time:1.0"
+            }
+          }
+        },
+        {
+          "kind": "alias",
+          "name": "Matrix",
+          "id": "IDL:rustorb.org/IfrMapping/Matrix:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "array",
+            "length": 2,
+            "element": {
+              "kind": "array",
+              "length": 3,
+              "element": {
+                "kind": "long"
+              }
+            }
+          }
+        },
+        {
+          "kind": "alias",
+          "name": "Money",
+          "id": "IDL:rustorb.org/IfrMapping/Money:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "fixed",
+            "digits": 9,
+            "scale": 2
+          }
+        },
+        {
+          "kind": "alias",
+          "name": "AnyAlias",
+          "id": "IDL:rustorb.org/IfrMapping/AnyAlias:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "any"
+          }
+        },
+        {
+          "kind": "alias",
+          "name": "ObjAlias",
+          "id": "IDL:rustorb.org/IfrMapping/ObjAlias:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "objref"
+          }
+        },
+        {
+          "kind": "alias",
+          "name": "TcAlias",
+          "id": "IDL:rustorb.org/IfrMapping/TcAlias:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "TypeCode"
+          }
+        },
+        {
+          "kind": "struct",
+          "name": "Node",
+          "id": "IDL:rustorb.org/IfrMapping/Node:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "members": [
+            {
+              "name": "payload",
+              "type": {
+                "ref": "IDL:rustorb.org/IfrMapping/Node/Payload:1.0"
+              }
+            },
+            {
+              "name": "children",
+              "type": {
+                "kind": "sequence",
+                "bound": 0,
+                "element": {
+                  "ref": "IDL:rustorb.org/IfrMapping/Node:1.0"
+                }
+              }
+            }
+          ],
+          "contents": [
+            {
+              "kind": "struct",
+              "name": "Payload",
+              "id": "IDL:rustorb.org/IfrMapping/Node/Payload:1.0",
+              "version": "1.0",
+              "members": [
+                {
+                  "name": "value",
+                  "type": {
+                    "kind": "long"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "union",
+          "name": "ByColor",
+          "id": "IDL:rustorb.org/IfrMapping/ByColor:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "discriminator": {
+            "ref": "IDL:rustorb.org/IfrMapping/Color:1.0"
+          },
+          "members": [
+            {
+              "name": "rg",
+              "type": {
+                "kind": "long"
+              },
+              "labels": [
+                "RED",
+                "GREEN"
+              ]
+            },
+            {
+              "name": "blue",
+              "type": {
+                "kind": "string"
+              },
+              "labels": [
+                "BLUE"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "union",
+          "name": "ByLong",
+          "id": "IDL:rustorb.org/IfrMapping/ByLong:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "discriminator": {
+            "kind": "long"
+          },
+          "members": [
+            {
+              "name": "one",
+              "type": {
+                "ref": "IDL:rustorb.org/IfrMapping/Name8:1.0"
+              },
+              "labels": [
+                1
+              ]
+            },
+            {
+              "name": "two",
+              "type": {
+                "ref": "IDL:rustorb.org/IfrMapping/Longs:1.0"
+              },
+              "labels": [
+                -2
+              ]
+            },
+            {
+              "name": "other",
+              "type": {
+                "ref": "IDL:rustorb.org/IfrMapping/Times4:1.0"
+              },
+              "labels": [],
+              "default": true
+            }
+          ]
+        },
+        {
+          "kind": "union",
+          "name": "ByChar",
+          "id": "IDL:rustorb.org/IfrMapping/ByChar:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "discriminator": {
+            "kind": "char"
+          },
+          "members": [
+            {
+              "name": "a",
+              "type": {
+                "kind": "long"
+              },
+              "labels": [
+                "a"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "union",
+          "name": "ByBool",
+          "id": "IDL:rustorb.org/IfrMapping/ByBool:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "discriminator": {
+            "kind": "boolean"
+          },
+          "members": [
+            {
+              "name": "yes",
+              "type": {
+                "kind": "long"
+              },
+              "labels": [
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "exception",
+          "name": "Failed",
+          "id": "IDL:rustorb.org/IfrMapping/Failed:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "members": [
+            {
+              "name": "reason",
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "code",
+              "type": {
+                "kind": "long"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "exception",
+          "name": "Empty",
+          "id": "IDL:rustorb.org/IfrMapping/Empty:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "members": []
+        },
+        {
+          "kind": "interface",
+          "name": "Base",
+          "id": "IDL:rustorb.org/IfrMapping/Base:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "bases": [],
+          "contents": [
+            {
+              "kind": "alias",
+              "name": "Names",
+              "id": "IDL:rustorb.org/IfrMapping/Base/Names:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "sequence",
+                "bound": 0,
+                "element": {
+                  "kind": "string"
+                }
+              }
+            },
+            {
+              "kind": "constant",
+              "name": "LIMIT",
+              "id": "IDL:rustorb.org/IfrMapping/Base/LIMIT:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "long"
+              },
+              "value": 4
+            },
+            {
+              "kind": "exception",
+              "name": "Inner",
+              "id": "IDL:rustorb.org/IfrMapping/Base/Inner:1.0",
+              "version": "1.0",
+              "members": [
+                {
+                  "name": "why",
+                  "type": {
+                    "kind": "long"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "operation",
+              "name": "op",
+              "id": "IDL:rustorb.org/IfrMapping/Base/op:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "long"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "a",
+                  "type": {
+                    "kind": "long"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "b",
+                  "type": {
+                    "kind": "string"
+                  },
+                  "mode": "out"
+                },
+                {
+                  "name": "c",
+                  "type": {
+                    "ref": "IDL:rustorb.org/IfrMapping/Matrix:1.0"
+                  },
+                  "mode": "inout"
+                }
+              ],
+              "exceptions": [
+                "IDL:rustorb.org/IfrMapping/Failed:1.0",
+                "IDL:rustorb.org/IfrMapping/Base/Inner:1.0"
+              ],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "notify",
+              "id": "IDL:rustorb.org/IfrMapping/Base/notify:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "oneway",
+              "params": [
+                {
+                  "name": "names",
+                  "type": {
+                    "ref": "IDL:rustorb.org/IfrMapping/Base/Names:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "with_context",
+              "id": "IDL:rustorb.org/IfrMapping/Base/with_context:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [],
+              "exceptions": [],
+              "contexts": [
+                "APP",
+                "USER*"
+              ]
+            },
+            {
+              "kind": "attribute",
+              "name": "counter",
+              "id": "IDL:rustorb.org/IfrMapping/Base/counter:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "long"
+              },
+              "mode": "normal",
+              "get_exceptions": [
+                "IDL:rustorb.org/IfrMapping/Failed:1.0"
+              ],
+              "put_exceptions": [
+                "IDL:rustorb.org/IfrMapping/Base/Inner:1.0"
+              ]
+            },
+            {
+              "kind": "attribute",
+              "name": "known",
+              "id": "IDL:rustorb.org/IfrMapping/Base/known:1.0",
+              "version": "1.0",
+              "type": {
+                "ref": "IDL:rustorb.org/IfrMapping/Base/Names:1.0"
+              },
+              "mode": "readonly",
+              "get_exceptions": [
+                "IDL:rustorb.org/IfrMapping/Failed:1.0"
+              ],
+              "put_exceptions": []
+            },
+            {
+              "kind": "attribute",
+              "name": "plain",
+              "id": "IDL:rustorb.org/IfrMapping/Base/plain:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "long"
+              },
+              "mode": "readonly",
+              "get_exceptions": [],
+              "put_exceptions": []
+            }
+          ]
+        },
+        {
+          "kind": "abstract_interface",
+          "name": "Shape",
+          "id": "IDL:rustorb.org/IfrMapping/Shape:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "bases": [],
+          "contents": [
+            {
+              "kind": "operation",
+              "name": "area",
+              "id": "IDL:rustorb.org/IfrMapping/Shape/area:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "double"
+              },
+              "mode": "normal",
+              "params": [],
+              "exceptions": [],
+              "contexts": []
+            }
+          ]
+        },
+        {
+          "kind": "local_interface",
+          "name": "Helper",
+          "id": "IDL:rustorb.org/IfrMapping/Helper:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "bases": [
+            "IDL:rustorb.org/IfrMapping/Shape:1.0"
+          ],
+          "contents": [
+            {
+              "kind": "operation",
+              "name": "help",
+              "id": "IDL:rustorb.org/IfrMapping/Helper/help:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "normal",
+              "params": [],
+              "exceptions": [],
+              "contexts": []
+            }
+          ]
+        },
+        {
+          "kind": "interface",
+          "name": "Derived",
+          "id": "IDL:rustorb.org/IfrMapping/Derived:2.1",
+          "version": "2.1",
+          "file": "IfrMapping.idl",
+          "bases": [
+            "IDL:rustorb.org/IfrMapping/Base:1.0",
+            "IDL:rustorb.org/IfrMapping/Shape:1.0"
+          ],
+          "contents": [
+            {
+              "kind": "operation",
+              "name": "peer",
+              "id": "IDL:rustorb.org/IfrMapping/Derived/peer:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:rustorb.org/IfrMapping/Base:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "other",
+                  "type": {
+                    "ref": "IDL:rustorb.org/IfrMapping/Base:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            }
+          ]
+        },
+        {
+          "kind": "value",
+          "name": "Point",
+          "id": "IDL:rustorb.org/IfrMapping/Point:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "abstract": false,
+          "custom": false,
+          "truncatable": false,
+          "base": null,
+          "abstract_bases": [],
+          "supports": [],
+          "initializers": [
+            {
+              "name": "create",
+              "params": [
+                {
+                  "name": "x",
+                  "type": {
+                    "kind": "long"
+                  }
+                },
+                {
+                  "name": "y",
+                  "type": {
+                    "kind": "long"
+                  }
+                }
+              ],
+              "exceptions": [
+                "IDL:rustorb.org/IfrMapping/Failed:1.0"
+              ]
+            }
+          ],
+          "contents": [
+            {
+              "kind": "value_member",
+              "name": "x",
+              "id": "IDL:rustorb.org/IfrMapping/Point/x:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "long"
+              },
+              "access": "public"
+            },
+            {
+              "kind": "value_member",
+              "name": "y",
+              "id": "IDL:rustorb.org/IfrMapping/Point/y:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "long"
+              },
+              "access": "private"
+            },
+            {
+              "kind": "operation",
+              "name": "sum",
+              "id": "IDL:rustorb.org/IfrMapping/Point/sum:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "long"
+              },
+              "mode": "normal",
+              "params": [],
+              "exceptions": [],
+              "contexts": []
+            }
+          ]
+        },
+        {
+          "kind": "value",
+          "name": "Printable",
+          "id": "IDL:rustorb.org/IfrMapping/Printable:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "abstract": true,
+          "custom": false,
+          "truncatable": false,
+          "base": null,
+          "abstract_bases": [],
+          "supports": [],
+          "initializers": [],
+          "contents": [
+            {
+              "kind": "operation",
+              "name": "print",
+              "id": "IDL:rustorb.org/IfrMapping/Printable/print:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "string"
+              },
+              "mode": "normal",
+              "params": [],
+              "exceptions": [],
+              "contexts": []
+            }
+          ]
+        },
+        {
+          "kind": "value",
+          "name": "Point3",
+          "id": "IDL:rustorb.org/IfrMapping/Point3:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "abstract": false,
+          "custom": false,
+          "truncatable": true,
+          "base": "IDL:rustorb.org/IfrMapping/Point:1.0",
+          "abstract_bases": [
+            "IDL:rustorb.org/IfrMapping/Printable:1.0"
+          ],
+          "supports": [
+            "IDL:rustorb.org/IfrMapping/Base:1.0"
+          ],
+          "initializers": [],
+          "contents": [
+            {
+              "kind": "value_member",
+              "name": "z",
+              "id": "IDL:rustorb.org/IfrMapping/Point3/z:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "long"
+              },
+              "access": "public"
+            }
+          ]
+        },
+        {
+          "kind": "value",
+          "name": "Packed",
+          "id": "IDL:rustorb.org/IfrMapping/Packed:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "abstract": false,
+          "custom": true,
+          "truncatable": false,
+          "base": null,
+          "abstract_bases": [],
+          "supports": [],
+          "initializers": [],
+          "contents": [
+            {
+              "kind": "value_member",
+              "name": "tag",
+              "id": "IDL:rustorb.org/IfrMapping/Packed/tag:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "octet"
+              },
+              "access": "public"
+            }
+          ]
+        },
+        {
+          "kind": "value_box",
+          "name": "LongBox",
+          "id": "IDL:rustorb.org/IfrMapping/LongBox:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "kind": "long"
+          }
+        },
+        {
+          "kind": "value_box",
+          "name": "NameBox",
+          "id": "IDL:rustorb.org/IfrMapping/NameBox:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "type": {
+            "ref": "IDL:rustorb.org/IfrMapping/Name8:1.0"
+          }
+        },
+        {
+          "kind": "struct",
+          "name": "WithValues",
+          "id": "IDL:rustorb.org/IfrMapping/WithValues:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl",
+          "members": [
+            {
+              "name": "p",
+              "type": {
+                "ref": "IDL:rustorb.org/IfrMapping/Point:1.0"
+              }
+            },
+            {
+              "name": "any_value",
+              "type": {
+                "kind": "value_base"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "native",
+          "name": "Handle",
+          "id": "IDL:rustorb.org/IfrMapping/Handle:1.0",
+          "version": "1.0",
+          "file": "IfrMapping.idl"
+        }
+      ]
+    }
+  ]
+}

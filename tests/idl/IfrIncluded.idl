@@ -1,0 +1,14 @@
+// Included by IfrMapping.idl: its definitions go into IfrMapping.ifr.json
+// too (rustorb-idl -bifr).
+
+#ifndef IFR_INCLUDED_IDL
+#define IFR_INCLUDED_IDL
+
+module IfrCommon {
+  struct Time {
+    unsigned long sec;
+    unsigned long nsec;
+  };
+};
+
+#endif

@@ -1,0 +1,692 @@
+{
+  "rustorb_ifr": 1,
+  "generator": "rustorb-idl",
+  "source": "ValueTest.idl",
+  "definitions": [
+    {
+      "kind": "module",
+      "name": "ValueTest",
+      "id": "IDL:ValueTest:1.0",
+      "version": "1.0",
+      "contents": [
+        {
+          "kind": "value",
+          "name": "Point",
+          "id": "IDL:ValueTest/Point:1.0",
+          "version": "1.0",
+          "file": "ValueTest.idl",
+          "abstract": false,
+          "custom": false,
+          "truncatable": false,
+          "base": null,
+          "abstract_bases": [],
+          "supports": [],
+          "initializers": [],
+          "contents": [
+            {
+              "kind": "value_member",
+              "name": "x",
+              "id": "IDL:ValueTest/Point/x:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "long"
+              },
+              "access": "public"
+            },
+            {
+              "kind": "value_member",
+              "name": "y",
+              "id": "IDL:ValueTest/Point/y:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "long"
+              },
+              "access": "public"
+            }
+          ]
+        },
+        {
+          "kind": "value",
+          "name": "Point3",
+          "id": "IDL:ValueTest/Point3:1.0",
+          "version": "1.0",
+          "file": "ValueTest.idl",
+          "abstract": false,
+          "custom": false,
+          "truncatable": true,
+          "base": "IDL:ValueTest/Point:1.0",
+          "abstract_bases": [],
+          "supports": [],
+          "initializers": [],
+          "contents": [
+            {
+              "kind": "value_member",
+              "name": "z",
+              "id": "IDL:ValueTest/Point3/z:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "long"
+              },
+              "access": "public"
+            },
+            {
+              "kind": "value_member",
+              "name": "label",
+              "id": "IDL:ValueTest/Point3/label:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "string"
+              },
+              "access": "private"
+            }
+          ]
+        },
+        {
+          "kind": "value",
+          "name": "Node",
+          "id": "IDL:ValueTest/Node:1.0",
+          "version": "1.0",
+          "file": "ValueTest.idl",
+          "abstract": false,
+          "custom": false,
+          "truncatable": false,
+          "base": null,
+          "abstract_bases": [],
+          "supports": [],
+          "initializers": [],
+          "contents": [
+            {
+              "kind": "value_member",
+              "name": "id",
+              "id": "IDL:ValueTest/Node/id:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "long"
+              },
+              "access": "public"
+            },
+            {
+              "kind": "value_member",
+              "name": "next",
+              "id": "IDL:ValueTest/Node/next:1.0",
+              "version": "1.0",
+              "type": {
+                "ref": "IDL:ValueTest/Node:1.0"
+              },
+              "access": "public"
+            }
+          ]
+        },
+        {
+          "kind": "struct",
+          "name": "Pair",
+          "id": "IDL:ValueTest/Pair:1.0",
+          "version": "1.0",
+          "file": "ValueTest.idl",
+          "members": [
+            {
+              "name": "first",
+              "type": {
+                "ref": "IDL:ValueTest/Point:1.0"
+              }
+            },
+            {
+              "name": "second",
+              "type": {
+                "ref": "IDL:ValueTest/Point:1.0"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "alias",
+          "name": "PointSeq",
+          "id": "IDL:ValueTest/PointSeq:1.0",
+          "version": "1.0",
+          "file": "ValueTest.idl",
+          "type": {
+            "kind": "sequence",
+            "bound": 0,
+            "element": {
+              "ref": "IDL:ValueTest/Point:1.0"
+            }
+          }
+        },
+        {
+          "kind": "value",
+          "name": "Shape",
+          "id": "IDL:ValueTest/Shape:1.0",
+          "version": "1.0",
+          "file": "ValueTest.idl",
+          "abstract": false,
+          "custom": false,
+          "truncatable": false,
+          "base": null,
+          "abstract_bases": [],
+          "supports": [],
+          "initializers": [],
+          "contents": [
+            {
+              "kind": "value_member",
+              "name": "name",
+              "id": "IDL:ValueTest/Shape/name:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "string"
+              },
+              "access": "public"
+            },
+            {
+              "kind": "value_member",
+              "name": "points",
+              "id": "IDL:ValueTest/Shape/points:1.0",
+              "version": "1.0",
+              "type": {
+                "ref": "IDL:ValueTest/PointSeq:1.0"
+              },
+              "access": "public"
+            },
+            {
+              "kind": "value_member",
+              "name": "center",
+              "id": "IDL:ValueTest/Shape/center:1.0",
+              "version": "1.0",
+              "type": {
+                "ref": "IDL:ValueTest/Point:1.0"
+              },
+              "access": "public"
+            },
+            {
+              "kind": "value_member",
+              "name": "area",
+              "id": "IDL:ValueTest/Shape/area:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "double"
+              },
+              "access": "public"
+            }
+          ]
+        },
+        {
+          "kind": "value_box",
+          "name": "LongBox",
+          "id": "IDL:ValueTest/LongBox:1.0",
+          "version": "1.0",
+          "file": "ValueTest.idl",
+          "type": {
+            "kind": "long"
+          }
+        },
+        {
+          "kind": "value_box",
+          "name": "StringBox",
+          "id": "IDL:ValueTest/StringBox:1.0",
+          "version": "1.0",
+          "file": "ValueTest.idl",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "kind": "value_box",
+          "name": "PairBox",
+          "id": "IDL:ValueTest/PairBox:1.0",
+          "version": "1.0",
+          "file": "ValueTest.idl",
+          "type": {
+            "ref": "IDL:ValueTest/Pair:1.0"
+          }
+        },
+        {
+          "kind": "interface",
+          "name": "Counter",
+          "id": "IDL:ValueTest/Counter:1.0",
+          "version": "1.0",
+          "file": "ValueTest.idl",
+          "bases": [],
+          "contents": [
+            {
+              "kind": "operation",
+              "name": "count",
+              "id": "IDL:ValueTest/Counter/count:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "long"
+              },
+              "mode": "normal",
+              "params": [],
+              "exceptions": [],
+              "contexts": []
+            }
+          ]
+        },
+        {
+          "kind": "value",
+          "name": "Tally",
+          "id": "IDL:ValueTest/Tally:1.0",
+          "version": "1.0",
+          "file": "ValueTest.idl",
+          "abstract": false,
+          "custom": false,
+          "truncatable": false,
+          "base": null,
+          "abstract_bases": [],
+          "supports": [
+            "IDL:ValueTest/Counter:1.0"
+          ],
+          "initializers": [],
+          "contents": [
+            {
+              "kind": "value_member",
+              "name": "n",
+              "id": "IDL:ValueTest/Tally/n:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "long"
+              },
+              "access": "public"
+            }
+          ]
+        },
+        {
+          "kind": "value",
+          "name": "Account",
+          "id": "IDL:ValueTest/Account:1.0",
+          "version": "1.0",
+          "file": "ValueTest.idl",
+          "abstract": false,
+          "custom": false,
+          "truncatable": false,
+          "base": null,
+          "abstract_bases": [],
+          "supports": [],
+          "initializers": [
+            {
+              "name": "init",
+              "params": [
+                {
+                  "name": "balance",
+                  "type": {
+                    "kind": "long"
+                  }
+                }
+              ],
+              "exceptions": []
+            }
+          ],
+          "contents": [
+            {
+              "kind": "value_member",
+              "name": "balance",
+              "id": "IDL:ValueTest/Account/balance:1.0",
+              "version": "1.0",
+              "type": {
+                "kind": "long"
+              },
+              "access": "public"
+            },
+            {
+              "kind": "operation",
+              "name": "doubled",
+              "id": "IDL:ValueTest/Account/doubled:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "long"
+              },
+              "mode": "normal",
+              "params": [],
+              "exceptions": [],
+              "contexts": []
+            }
+          ]
+        },
+        {
+          "kind": "interface",
+          "name": "ValueEcho",
+          "id": "IDL:ValueTest/ValueEcho:1.0",
+          "version": "1.0",
+          "file": "ValueTest.idl",
+          "bases": [],
+          "contents": [
+            {
+              "kind": "operation",
+              "name": "echo_point",
+              "id": "IDL:ValueTest/ValueEcho/echo_point:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:ValueTest/Point:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "p",
+                  "type": {
+                    "ref": "IDL:ValueTest/Point:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_pair",
+              "id": "IDL:ValueTest/ValueEcho/echo_pair:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:ValueTest/Pair:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "p",
+                  "type": {
+                    "ref": "IDL:ValueTest/Pair:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_node",
+              "id": "IDL:ValueTest/ValueEcho/echo_node:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:ValueTest/Node:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "n",
+                  "type": {
+                    "ref": "IDL:ValueTest/Node:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_shape",
+              "id": "IDL:ValueTest/ValueEcho/echo_shape:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:ValueTest/Shape:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "s",
+                  "type": {
+                    "ref": "IDL:ValueTest/Shape:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_points",
+              "id": "IDL:ValueTest/ValueEcho/echo_points:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:ValueTest/PointSeq:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "s",
+                  "type": {
+                    "ref": "IDL:ValueTest/PointSeq:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "same",
+              "id": "IDL:ValueTest/ValueEcho/same:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "boolean"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "a",
+                  "type": {
+                    "ref": "IDL:ValueTest/Point:1.0"
+                  },
+                  "mode": "in"
+                },
+                {
+                  "name": "b",
+                  "type": {
+                    "ref": "IDL:ValueTest/Point:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "count_nodes",
+              "id": "IDL:ValueTest/ValueEcho/count_nodes:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "long"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "n",
+                  "type": {
+                    "ref": "IDL:ValueTest/Node:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_long_box",
+              "id": "IDL:ValueTest/ValueEcho/echo_long_box:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:ValueTest/LongBox:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "b",
+                  "type": {
+                    "ref": "IDL:ValueTest/LongBox:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_string_box",
+              "id": "IDL:ValueTest/ValueEcho/echo_string_box:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:ValueTest/StringBox:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "b",
+                  "type": {
+                    "ref": "IDL:ValueTest/StringBox:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_pair_box",
+              "id": "IDL:ValueTest/ValueEcho/echo_pair_box:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:ValueTest/PairBox:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "b",
+                  "type": {
+                    "ref": "IDL:ValueTest/PairBox:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_any",
+              "id": "IDL:ValueTest/ValueEcho/echo_any:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "any"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "a",
+                  "type": {
+                    "kind": "any"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "echo_tally",
+              "id": "IDL:ValueTest/ValueEcho/echo_tally:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:ValueTest/Tally:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "t",
+                  "type": {
+                    "ref": "IDL:ValueTest/Tally:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "call_count",
+              "id": "IDL:ValueTest/ValueEcho/call_count:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "long"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "c",
+                  "type": {
+                    "ref": "IDL:ValueTest/Counter:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "account_doubled",
+              "id": "IDL:ValueTest/ValueEcho/account_doubled:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "long"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "a",
+                  "type": {
+                    "ref": "IDL:ValueTest/Account:1.0"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "make_account",
+              "id": "IDL:ValueTest/ValueEcho/make_account:1.0",
+              "version": "1.0",
+              "result": {
+                "ref": "IDL:ValueTest/Account:1.0"
+              },
+              "mode": "normal",
+              "params": [
+                {
+                  "name": "balance",
+                  "type": {
+                    "kind": "long"
+                  },
+                  "mode": "in"
+                }
+              ],
+              "exceptions": [],
+              "contexts": []
+            },
+            {
+              "kind": "operation",
+              "name": "shutdown",
+              "id": "IDL:ValueTest/ValueEcho/shutdown:1.0",
+              "version": "1.0",
+              "result": {
+                "kind": "void"
+              },
+              "mode": "oneway",
+              "params": [],
+              "exceptions": [],
+              "contexts": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

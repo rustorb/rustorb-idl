@@ -6,6 +6,21 @@ rustorb/rustorb; see its CHANGELOG.md for them.
 
 ## [Unreleased]
 
+### Added
+
+- `-bifr`: writes `Foo.ifr.json`, the IFR data file of rustorb's
+  read-only Interface Repository (rustorb/rustorb#301, #303): every
+  definition of `Foo.idl` and of the files it includes (modules,
+  constants, typedefs, structs, unions, enums, exceptions, interfaces
+  including abstract and local ones, operations with their context
+  clauses, attributes with their get / set exceptions, valuetypes with
+  their state members and initializers, value boxes, natives), with
+  repository ID, version, declaration order and IDL file. The format
+  (version 1) is in rustorb's `docs/interface-repository.md`. The output
+  is data and is not covered by the GPL of the generator. Bitmasks,
+  bitsets, `int8`, maps, struct inheritance and forward declarations
+  without a definition are errors.
+
 ## [0.9.0] - 2026-12-07
 
 ### Added

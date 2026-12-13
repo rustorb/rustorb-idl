@@ -19,7 +19,10 @@ rustorb's .NET binding; `-Wbdotnet_naming` for the .NET naming scheme;
 the DDS types for rustorb-dds's .NET binding of `-Wbdds` / `-Wbdds_only`), C
 (`-bc`, the OMG C Language Mapping for rustorb's C binding, librustorb_c) and Ruby (`-bruby`, the OMG Ruby Language Mapping for rustorb's Ruby binding, the `rustorb` gem, with the DDS types for rustorb-dds's Ruby binding of `-Wbdds` / `-Wbdds_only`). With `-brust -Wbdds_only -Wbxtypes`, the
 `@DDSService` interfaces get clients and servers of DDS-RPC for rustorb-dds
-([docs/dds-rpc.md](docs/dds-rpc.md)).
+([docs/dds-rpc.md](docs/dds-rpc.md)). `-bifr` writes no code but an IFR data
+file, `Foo.ifr.json`, that rustorb's Interface Repository (rustorb-ifr) loads;
+its format is in rustorb's
+[docs/interface-repository.md](https://github.com/rustorb/rustorb/blob/main/docs/interface-repository.md).
 
 | Directory | Package | Published as |
 | --- | --- | --- |
