@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rustorb-idl"
-version = "0.9.0"
+version = "0.10.0"
 description = "IDL code generator for rustorb"
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }
@@ -20,9 +20,9 @@ dependencies = ["idl_parser>=0.6.2,<0.7"]
 
 [project.optional-dependencies]
 # rustorb-ifr2idl reads remote Interface Repositories with the IFR stubs of
-# the rustorb package (first in the release after 0.9.1). Data files
+# the rustorb package (first in rustorb 0.10.0). Data files
 # (*.ifr.json) need no ORB.
-ifr = ["rustorb>0.9.1"]
+ifr = ["rustorb>=0.10.0"]
 
 [project.urls]
 Homepage = "https://github.com/rustorb/rustorb-idl"

@@ -25,7 +25,7 @@ rustorb-ifr2idl [オプション] SOURCE...
   --orb-arg=ARG     IFR を読む ORB への引数（--orb-arg=-ORBtraceLevel --orb-arg=10 のように1つずつ。複数可）
 ```
 
-- IFR データファイル（`rustorb-idl -bifr` の出力）だけを読むなら ORB は要らない。IFR の参照を読むときは rustorb の Python パッケージの IFR スタブ（`CORBA.Repository` など）を使う。`pip install rustorb-idl[ifr]` で入る（IFR スタブが入るのは rustorb 0.9.1 の次のリリースから）
+- IFR データファイル（`rustorb-idl -bifr` の出力）だけを読むなら ORB は要らない。IFR の参照を読むときは rustorb の Python パッケージの IFR スタブ（`CORBA.Repository` など）を使う。`pip install rustorb-idl[ifr]` で入る（IFR スタブが入るのは rustorb 0.10.0 から）
 - 中は「ソース → モデル」と「モデル → IDL」の2段。IFR は `contents(dk_all, true)` でたどり、定義ごとに `describe`（属性は `describe_attribute`、valuetype は `describe_ext_value`）を1回呼んでデータファイルと同じ形にする。型は TypeCode から作るので、型ごとの呼び出しはない
 - 終了コード：0 は成功、1 は食い違い・読めないソース・IDL で書けない定義、2 は使い方の誤り。`-b` のときは backend の終了コード
 
