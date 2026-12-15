@@ -6,6 +6,8 @@ rustorb/rustorb; see its CHANGELOG.md for them.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-15
+
 ### Added
 
 - `-bifr`: writes `Foo.ifr.json`, the IFR data file of rustorb's
@@ -50,7 +52,7 @@ rustorb/rustorb; see its CHANGELOG.md for them.
   (rustorb/rustorb#310): `StructMember`, `UnionMember`, `ValueMember`,
   `PRIVATE_MEMBER`, `PUBLIC_MEMBER` and `ParameterMode` in C++11 and C#,
   `PRIVATE_MEMBER`, `PUBLIC_MEMBER` and the `PARAM_*` constants in Ruby.
-  The runtimes of the next rustorb release have the members these need (`type_def`,
+  The runtimes of rustorb 0.10.0 have the members these need (`type_def`,
   and `id`, `defined_in`, `version` of `ValueMember`).
 - C#: IDL `module CORBA` is the runtime's namespace `Corba`.
 
