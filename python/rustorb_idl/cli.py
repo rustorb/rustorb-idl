@@ -80,7 +80,8 @@ The options follow omniidl where they mean the same thing:
                     or @mutable: final, appendable (the default) or mutable
                     (rust, python, c++11, java, csharp, ruby; DDS)
 
-The standard IDL files that come with rustorb-idl (CosNaming.idl, Messaging.idl, dds_rpc.idl) are in the
+The standard IDL files that come with rustorb-idl (CosNaming.idl, Messaging.idl, dds_rpc.idl,
+InterfaceRepository.idl) are in the
 directory `rustorb-idl --idl-dir` prints, which is also searched for
 #include files after the -I directories.
 """
@@ -130,7 +131,7 @@ def parse_args(argv):
     ap.add_argument(
         "--idl-dir",
         action="store_true",
-        help="print the directory of the standard IDL files (CosNaming.idl, Messaging.idl, dds_rpc.idl) and exit",
+        help="print the directory of the standard IDL files (CosNaming.idl, Messaging.idl, dds_rpc.idl, InterfaceRepository.idl) and exit",
     )
     ap.add_argument("files", nargs="+", metavar="FILE.idl")
     return ap.parse_args(argv)

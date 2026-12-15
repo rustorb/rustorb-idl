@@ -36,6 +36,23 @@ rustorb/rustorb; see its CHANGELOG.md for them.
   need. Comments, the `#include` layout, annotations and constant
   expressions are not in a repository and do not come back
   (docs/ifr2idl.md).
+- `InterfaceRepository.idl` in `rustorb-idl --idl-dir`: the Interface
+  Repository IDL of rustorb-ifr (CORBA 3.4 Part 1, 14.8, without
+  ComponentIR), for the stubs that C++ (`-bc++11`, `-bcxx`) programs
+  compile to use `Object::_get_interface` and `ORB::create_operation_list`
+  (rustorb/rustorb#310).
+
+### Changed
+
+- The stubs of the Interface Repository IDL (module `CORBA`) leave out the
+  definitions the runtimes define themselves for their TypeCode factories
+  and Portable Interceptors, and keep their TypeCodes, codecs and helpers
+  (rustorb/rustorb#310): `StructMember`, `UnionMember`, `ValueMember`,
+  `PRIVATE_MEMBER`, `PUBLIC_MEMBER` and `ParameterMode` in C++11 and C#,
+  `PRIVATE_MEMBER`, `PUBLIC_MEMBER` and the `PARAM_*` constants in Ruby.
+  The runtimes of the next rustorb release have the members these need (`type_def`,
+  and `id`, `defined_in`, `version` of `ValueMember`).
+- C#: IDL `module CORBA` is the runtime's namespace `Corba`.
 
 ## [0.9.0] - 2026-12-07
 

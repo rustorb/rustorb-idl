@@ -97,6 +97,21 @@ UNSUPPORTED = {
     "Principal": "Principal",
 }
 
+# Definitions of the Interface Repository IDL (module CORBA) that the
+# runtime defines in <rustorb/corba.h>, because ORB::create_struct_tc and
+# the other TypeCode factories take them: the generated code leaves the
+# C++ definitions out and keeps their TypeCodes and codecs. The runtime's
+# classes have the members and accessors the IDL to C++11 mapping gives
+# the IDL structs.
+RUNTIME_DEFINED = frozenset([
+    "IDL:omg.org/CORBA/StructMember:1.0",
+    "IDL:omg.org/CORBA/UnionMember:1.0",
+    "IDL:omg.org/CORBA/ValueMember:1.0",
+    "IDL:omg.org/CORBA/PRIVATE_MEMBER:1.0",
+    "IDL:omg.org/CORBA/PUBLIC_MEMBER:1.0",
+    "IDL:omg.org/CORBA/ParameterMode:1.0",
+])
+
 
 def holder_type(bits):
     """The unsigned integer type that holds ``bits`` bits, as a bitmask or a
@@ -392,6 +407,13 @@ class CxxBackend(object):
         return w.text()
 
     def definition(self, w, node, in_class):
+        if fe.repository_id(node) in RUNTIME_DEFINED:
+            w("// %s is defined by the runtime (<rustorb/corba.h>)." % self.scoped(node).lstrip(":"))
+            w()
+            if fe.is_struct(node) or fe.is_enum(node):
+                self.codecs.append(("struct" if fe.is_struct(node) else "enum", node))
+                self.typecode_declaration(w, node, in_class)
+            return
         if fe.is_const(node):
             self.const(w, node, in_class)
         elif fe.is_enum(node):

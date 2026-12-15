@@ -140,6 +140,18 @@ class Options(object):
         self.extensibility = "appendable"
 
 
+# Constants of the Interface Repository IDL (module CORBA) that the
+# runtime (the rustorb gem) defines, for CORBA::TypeCode.create_value_tc
+# and the Portable Interceptors: the generated code does not define them
+# again (ParameterMode keeps its module, without the CORBA::PARAM_*
+# constants).
+RUNTIME_DEFINED = frozenset([
+    "IDL:omg.org/CORBA/PRIVATE_MEMBER:1.0",
+    "IDL:omg.org/CORBA/PUBLIC_MEMBER:1.0",
+    "IDL:omg.org/CORBA/ParameterMode:1.0",
+])
+
+
 def const_name(name):
     """A Ruby constant name for an IDL identifier."""
     n = name[0].upper() + name[1:]
@@ -425,6 +437,9 @@ class RubyBackend(object):
     # constants and enums
 
     def const(self, node):
+        if fe.repository_id(node) in RUNTIME_DEFINED:
+            self.w("# %s is defined by the runtime." % self.path(node).lstrip(":"))
+            return
         t = fe.type_of(node.type, node)
         self.w("%s = %s" % (const_name(node.name), self.literal(node.value, t, node)))
         self.w()
@@ -445,8 +460,9 @@ class RubyBackend(object):
         )
         w.dedent()
         w("end")
-        for i, n in enumerate(names):
-            w("%s = %d" % (const_name(n), i))
+        if fe.repository_id(node) not in RUNTIME_DEFINED:
+            for i, n in enumerate(names):
+                w("%s = %d" % (const_name(n), i))
         w()
 
     # IDL 4 bitmasks and bitsets
