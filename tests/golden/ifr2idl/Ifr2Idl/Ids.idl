@@ -1,0 +1,28 @@
+// Written by rustorb-ifr2idl from:
+//   Ifr2Idl.ifr.json
+// Comments, the #include layout, annotations and constant expressions
+// of the original IDL are not in an Interface Repository.
+
+#ifndef _IFR2IDL_Ids_idl_
+#define _IFR2IDL_Ids_idl_
+
+#pragma prefix "example.com"
+module Ids {
+  struct Custom {
+    long x;
+  };
+  #pragma ID Custom "LOCAL:custom-struct"
+
+  typedef long Versioned;
+  #pragma version Versioned 3.2
+
+  interface Escapes {
+    const string TEXT = "tab\there, quote \", backslash \\ and \xe9";
+    const char QUOTE = '\'';
+    const wstring WIDE = L"\xe9\u3042";
+    const double BIG = 1.0e+300;
+    const float SMALL = -0.125;
+  };
+};
+
+#endif // _IFR2IDL_Ids_idl_

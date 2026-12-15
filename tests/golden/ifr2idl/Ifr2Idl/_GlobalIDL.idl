@@ -1,0 +1,14 @@
+// Written by rustorb-ifr2idl from:
+//   Ifr2Idl.ifr.json
+// Comments, the #include layout, annotations and constant expressions
+// of the original IDL are not in an Interface Repository.
+
+#ifndef _IFR2IDL__GlobalIDL_idl_
+#define _IFR2IDL__GlobalIDL_idl_
+
+#pragma prefix "example.com"
+interface Outside {
+  void ping();
+};
+
+#endif // _IFR2IDL__GlobalIDL_idl_

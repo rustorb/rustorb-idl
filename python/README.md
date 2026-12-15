@@ -15,6 +15,17 @@ stubs and skeletons for:
 - `-bifr`: not code but `Foo.ifr.json`, the definitions of `Foo.idl` and the
   files it includes, for rustorb's Interface Repository (rustorb-ifr)
 
+`rustorb-ifr2idl` writes IDL from Interface Repositories
+(`corbaloc::host:12809/InterfaceRepository`, `IOR:...`) or IFR data files,
+merges several of them and reports definitions of the same repository ID
+that differ. Reading a repository needs the `rustorb` package
+(`pip install rustorb-idl[ifr]`).
+
+```sh
+rustorb-ifr2idl corbaloc::hostA:12809/InterfaceRepository \
+                corbaloc::hostB:12809/InterfaceRepository -o idl/
+```
+
 `-Wbami` adds the `AMI_<I>Handler` interfaces of callback AMI (python,
 c++11, java), and in Python the `sendc_` operations of the stubs.
 

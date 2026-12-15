@@ -1,0 +1,52 @@
+// What rustorb-ifr2idl has to put in order when it writes IDL back
+// (python/tests/test_ifr2idl.py): modules that refer to each other,
+// interfaces used before their definition, structs that refer to each
+// other through sequences, repository IDs that are not the default ones.
+
+module Peer { interface Remote; };
+
+module Local {
+  interface Thing {
+    Peer::Remote peer();
+  };
+  struct Plain { long x; };
+};
+
+module Peer {
+  interface Remote {
+    Local::Thing thing();
+    Local::Plain plain();
+  };
+};
+
+// Local and Other need each other's definitions: one file.
+module Local { struct First { long x; }; };
+module Other { struct Second { Local::First a; }; };
+module Local { struct Third { Other::Second b; }; };
+
+module Tree {
+  struct Leaf;
+  typedef sequence<Leaf> Leaves;
+  struct Branch { Leaves leaves; };
+  struct Leaf { sequence<Branch> branches; };
+};
+
+#pragma prefix "example.com"
+
+module Ids {
+  struct Custom { long x; };
+  #pragma ID Custom "LOCAL:custom-struct"
+  typedef long Versioned;
+  #pragma version Versioned 3.2
+  interface Escapes {
+    const string TEXT = "tab\there, quote \", backslash \\ and \xe9";
+    const char QUOTE = '\'';
+    const wstring WIDE = L"éあ";
+    const double BIG = 1e300;
+    const float SMALL = -0.125;
+  };
+};
+
+interface Outside {
+  void ping();
+};

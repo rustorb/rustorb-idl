@@ -20,6 +20,22 @@ rustorb/rustorb; see its CHANGELOG.md for them.
   is data and is not covered by the GPL of the generator. Bitmasks,
   bitsets, `int8`, maps, struct inheritance and forward declarations
   without a definition are errors.
+- `rustorb-ifr2idl`: writes IDL from Interface Repositories (`corbaloc:`,
+  `corbaname:`, `IOR:`; needs the `rustorb` package, the new extra
+  `rustorb-idl[ifr]`) and IFR data files (rustorb/rustorb#309). The IDL
+  goes to standard output, one file (`--single`) or one file per
+  top-level module (`-o DIR`, with `#include`s and forward declarations
+  so that each file compiles on its own); `-b BACKEND` passes it on to
+  rustorb-idl. Definitions are put in an order IDL accepts, with forward
+  declarations, `#pragma prefix` / `ID` / `version` for repository IDs
+  that are not the default ones, and the shortest names that resolve.
+  Several sources are merged; definitions of the same repository ID that
+  differ, or the same scoped name with different IDs, are reported with
+  the sources and the differing parts, and nothing is written (exit code
+  1). `--id` and `--module` keep only some definitions and what they
+  need. Comments, the `#include` layout, annotations and constant
+  expressions are not in a repository and do not come back
+  (docs/ifr2idl.md).
 
 ## [0.9.0] - 2026-12-07
 

@@ -1,0 +1,22 @@
+// Written by rustorb-ifr2idl from:
+//   IfrMapping.ifr.json
+// Comments, the #include layout, annotations and constant expressions
+// of the original IDL are not in an Interface Repository.
+
+#ifndef _IFR2IDL_IfrCommon_idl_
+#define _IFR2IDL_IfrCommon_idl_
+
+module IfrCommon {
+  struct Time {
+    unsigned long sec;
+    unsigned long nsec;
+  };
+
+  struct TimedLong {
+    Time tm;
+    long data;
+  };
+  #pragma ID TimedLong "IDL:rustorb.org/IfrCommon/TimedLong:1.0"
+};
+
+#endif // _IFR2IDL_IfrCommon_idl_

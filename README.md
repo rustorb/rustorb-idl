@@ -23,6 +23,10 @@ the DDS types for rustorb-dds's .NET binding of `-Wbdds` / `-Wbdds_only`), C
 file, `Foo.ifr.json`, that rustorb's Interface Repository (rustorb-ifr) loads;
 its format is in rustorb's
 [docs/interface-repository.md](https://github.com/rustorb/rustorb/blob/main/docs/interface-repository.md).
+The second command of the package, `rustorb-ifr2idl`, goes the other way:
+it reads Interface Repositories (or IFR data files) and writes IDL,
+merging several hosts and stopping on definitions that differ
+([docs/ifr2idl.md](docs/ifr2idl.md)).
 
 | Directory | Package | Published as |
 | --- | --- | --- |

@@ -60,6 +60,9 @@ class GoldenTest(unittest.TestCase):
     def test_ifr(self):
         self.check("ifr")
 
+    def test_ifr2idl(self):
+        self.check("ifr2idl")
+
 
 if __name__ == "__main__":
     unittest.main()
