@@ -189,6 +189,20 @@ def bits_holder(node):
 
 RT = "global::Rustorb"
 CORBA = "global::Corba"
+
+# Definitions of the Interface Repository IDL (module CORBA) that the
+# runtime (Rustorb.Corba) defines, because ORB.create_struct_tc and the
+# other TypeCode factories, or the Portable Interceptors, take them: the
+# generated code leaves their C# types out and keeps their helpers. The
+# runtime's classes have the properties and constructors of the mapping.
+RUNTIME_DEFINED = frozenset([
+    "IDL:omg.org/CORBA/StructMember:1.0",
+    "IDL:omg.org/CORBA/UnionMember:1.0",
+    "IDL:omg.org/CORBA/ValueMember:1.0",
+    "IDL:omg.org/CORBA/PRIVATE_MEMBER:1.0",
+    "IDL:omg.org/CORBA/PUBLIC_MEMBER:1.0",
+    "IDL:omg.org/CORBA/ParameterMode:1.0",
+])
 SEQ = "global::Omg.Types.Sequence"
 ISEQ = "global::Omg.Types.ISequence"
 OUT = "global::Rustorb.CdrOutput"
@@ -268,6 +282,9 @@ class CSharpBackend(object):
         return self.ident(name)
 
     def module_name(self, name):
+        if name == "CORBA":
+            # The runtime's namespace of the CORBA module (the IFR IDL).
+            return "Corba"
         return self.ident(pascal(name) if self.opt.dotnet_naming else name)
 
     def member_name(self, name, owner=None):
@@ -816,6 +833,8 @@ class CSharpBackend(object):
     # constants
 
     def module_const(self, w, node):
+        if fe.repository_id(node) in RUNTIME_DEFINED:
+            return
         t = fe.type_of(node.type, node)
         w("public static partial class Constants")
         w("{")
@@ -895,11 +914,14 @@ class CSharpBackend(object):
         name = self.type_name(node)
         scoped = self.scoped(node)
         values = [self.enum_value(v.name) for v in node.values]
-        w("public enum %s" % name)
-        w("{")
-        for v in values:
-            w("    %s," % v)
-        w("}")
+        if fe.repository_id(node) in RUNTIME_DEFINED:
+            w("// %s is defined by the runtime." % scoped.replace("global::", ""))
+        else:
+            w("public enum %s" % name)
+            w("{")
+            for v in values:
+                w("    %s," % v)
+            w("}")
         w()
         tc = '%s.TypeCodes.Enum(__id, "%s", new[] { %s })' % (
             RT, node.name, ", ".join('"%s"' % v.name for v in node.values))
@@ -1055,6 +1077,10 @@ class CSharpBackend(object):
         scoped = self.scoped(node)
         members = self.members(node)
         props = [(m, t, self.member_name(m, bare)) for m, t in members]
+        outer = w
+        if fe.repository_id(node) in RUNTIME_DEFINED:
+            outer("// %s is defined by the runtime." % scoped.replace("global::", ""))
+            w = Writer()
         if exception:
             w("public class %s : %s.UserException" % (name, CORBA))
         else:
@@ -1119,6 +1145,7 @@ class CSharpBackend(object):
             self.nested(w, node)
         w.dedent()
         w("}")
+        w = outer
         w()
         if exception:
             tc_fn = "Exception"
