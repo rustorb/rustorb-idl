@@ -1,0 +1,11 @@
+// Written by rustorb-ifr2idl from:
+//   IfrMapping.ifr.json
+// Comments, the #include layout, annotations and constant expressions
+// of the original IDL are not in an Interface Repository.
+
+#ifndef _IFR2IDL__GlobalIDL_idl_
+#define _IFR2IDL__GlobalIDL_idl_
+
+const long GLOBAL_LIMIT = 10;
+
+#endif // _IFR2IDL__GlobalIDL_idl_

@@ -18,6 +18,12 @@ classifiers = [
 # (sugarsweetrobotics/idl_parser#133-#144, #159); CI checks out the same commit.
 dependencies = ["idl_parser>=0.6.2,<0.7"]
 
+[project.optional-dependencies]
+# rustorb-ifr2idl reads remote Interface Repositories with the IFR stubs of
+# the rustorb package (first in the release after 0.9.1). Data files
+# (*.ifr.json) need no ORB.
+ifr = ["rustorb>0.9.1"]
+
 [project.urls]
 Homepage = "https://github.com/rustorb/rustorb-idl"
 Documentation = "https://github.com/rustorb/rustorb-idl/blob/main/docs/python-codegen.md"
@@ -25,6 +31,7 @@ Changelog = "https://github.com/rustorb/rustorb-idl/blob/main/CHANGELOG.md"
 
 [project.scripts]
 rustorb-idl = "rustorb_idl.cli:main_exit"
+rustorb-ifr2idl = "rustorb_idl.ifr2idl:main_exit"
 
 [tool.setuptools]
 packages = ["rustorb_idl"]

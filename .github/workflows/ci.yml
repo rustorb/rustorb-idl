@@ -86,6 +86,11 @@ jobs:
         with:
           components: rustfmt
       - run: pip install mypy==1.13.0
+      # rustorb-ifr2idl's tests read a running rustorb-ifr through the
+      # rustorb package (python/tests/test_ifr2idl.py): its native module
+      # and the daemon.
+      - run: rustorb/python/build-native.sh
+      - run: cargo build --manifest-path rustorb/Cargo.toml -p rustorb-ifr --bin rustorb-ifr
       - run: python -m unittest discover -s python/tests -v
         env:
           PYTHONPATH: ${{ github.workspace }}/idl_parser

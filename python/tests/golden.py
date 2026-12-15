@@ -7,6 +7,7 @@ same files.
 """
 
 import os
+import shutil
 import tempfile
 
 from _paths import GOLDEN, TEST_IDL
@@ -54,17 +55,32 @@ CASES = [
     ("ifr", ["-bifr"], "CosNaming.idl"),
     ("ifr", ["-bifr"], "interop/InteropTest.idl"),
     ("ifr", ["-bifr"], "interop/ValueTest.idl"),
+    # rustorb-ifr2idl -o on the -bifr output, into ifr2idl/<IDL name>/.
+    ("ifr2idl", ["-o"], "IfrMapping.idl"),
+    ("ifr2idl", ["-o"], "Ifr2Idl.idl"),
 ]
 
 
 def generate(directory, outdir):
     """Runs the cases of one directory into outdir."""
-    from rustorb_idl import cli
+    from rustorb_idl import cli, ifr2idl
 
     for d, options, idl in CASES:
         if d != directory:
             continue
         path = os.path.join(TEST_IDL, idl)
+        if d == "ifr2idl":
+            stem = os.path.splitext(os.path.basename(idl))[0]
+            tmp = temp_dir()
+            try:
+                if cli.main(["-bifr", "-I", os.path.dirname(path), "-C", tmp, path]) != 0:
+                    raise RuntimeError("rustorb-idl -bifr %s failed" % path)
+                data = os.path.join(tmp, stem + ".ifr.json")
+                if ifr2idl.main([data] + list(options) + [os.path.join(outdir, stem)]) != 0:
+                    raise RuntimeError("rustorb-ifr2idl %s failed" % data)
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+            continue
         argv = list(options) + ["-I", os.path.dirname(path), "-C", outdir, path]
         if cli.main(argv) != 0:
             raise RuntimeError("rustorb-idl %s failed" % " ".join(argv))

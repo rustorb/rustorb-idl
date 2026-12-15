@@ -1,0 +1,22 @@
+// Written by rustorb-ifr2idl from:
+//   Ifr2Idl.ifr.json
+// Comments, the #include layout, annotations and constant expressions
+// of the original IDL are not in an Interface Repository.
+
+#ifndef _IFR2IDL_Tree_idl_
+#define _IFR2IDL_Tree_idl_
+
+module Tree {
+  struct Leaf;
+  typedef sequence<Leaf> Leaves;
+
+  struct Branch {
+    Leaves leaves;
+  };
+
+  struct Leaf {
+    sequence<Branch> branches;
+  };
+};
+
+#endif // _IFR2IDL_Tree_idl_

@@ -1,0 +1,41 @@
+// Written by rustorb-ifr2idl from:
+//   Ifr2Idl.ifr.json
+// Comments, the #include layout, annotations and constant expressions
+// of the original IDL are not in an Interface Repository.
+
+#ifndef _IFR2IDL_Local_idl_
+#define _IFR2IDL_Local_idl_
+
+module Peer {
+  interface Remote;
+};
+
+module Local {
+  interface Thing {
+    Peer::Remote peer();
+  };
+
+  struct Plain {
+    long x;
+  };
+
+  struct First {
+    long x;
+  };
+};
+
+module Other {
+  struct Second {
+    Local::First a;
+  };
+};
+
+module Local {
+  struct Third {
+    Other::Second b;
+  };
+};
+
+#include "Peer.idl"
+
+#endif // _IFR2IDL_Local_idl_
