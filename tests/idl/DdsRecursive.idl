@@ -1,0 +1,47 @@
+// Recursive types and bitsets (golden test): rustorb-idl -Wbdds_only for
+// Rust (-Wbxtypes), Python, C++ and Java. python/tests/test_dds_recursive.py
+// builds and runs the Rust, Python and C++ output against rustorb-dds, and
+// rustorb-dds's Java TypesTest the Java output (java/src/test/idl).
+module M {
+    // A type that holds itself through a typedef of a sequence.
+    struct Node;
+    typedef sequence<Node> NodeSeq;
+    struct Node {
+        long data;
+        NodeSeq children;
+    };
+
+    // Two types that hold each other.
+    struct A;
+    struct B { sequence<A> as; };
+    struct A {
+        @key long id;
+        sequence<B> bs;
+    };
+
+    union U;
+    union U switch (long) {
+        case 1: long leaf;
+        case 2: sequence<U, 4> kids;
+    };
+
+    // Bitsets: the base's bitfields first, then unnamed bits.
+    bitset Base { bitfield<2> lo; };
+    bitset Flags : Base {
+        bitfield<3> mode;
+        bitfield<1> on;
+        bitfield<4>;
+        bitfield<5, short> delta;
+        bitfield<12, long> wide;
+    };
+
+    @topic struct Holder {
+        @key long k;
+        Node root;
+        A a;
+        U u;
+        Flags f;
+        Base b;
+        sequence<Flags> fs;
+    };
+};

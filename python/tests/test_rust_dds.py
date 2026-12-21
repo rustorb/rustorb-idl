@@ -188,6 +188,7 @@ class GeneratorTest(unittest.TestCase):
 
     def test_refused(self):
         cases = [
+            ("struct S; struct S { long a; @optional S s; };", "by value"),
             ("struct S { @key @optional long a; };", "both @key and @optional"),
             ("@mutable union U switch (long) { case 1: long a; };", "mutable unions"),
             ("interface I { void f(); };", "no form in DDS"),
@@ -265,13 +266,70 @@ class XTypesTest(unittest.TestCase):
         self.assertEqual(status, 2)
         self.assertIn("needs -Wbdds", err)
 
-    def test_recursive_types_are_refused(self):
-        status, err, _ = run("struct Node { long v; sequence<Node> next; };", "-Wbdds_only", "-Wbxtypes")
-        self.assertEqual(status, 1)
-        self.assertIn("depends on itself", err)
-        status, err, _ = run("struct Node { long v; sequence<Node> next; };", "-Wbdds_only")
+    def test_recursive_types(self):
+        # DDS-XTypes 7.3.4.8: the types of a strongly connected component
+        # are described together, by one function, with forward
+        # declarations. rustorb-dds checks the TypeObjects against those it
+        # builds by hand.
+        idl = """
+            module M {
+              struct Node;
+              typedef sequence<Node> NodeSeq;
+              struct Node { long data; NodeSeq children; };
+              struct A;
+              struct B { sequence<A> as; };
+              struct A { @key long id; sequence<B> bs; };
+            };
+            """
+        status, err, text = run(idl, "-Wbdds_only", "-Wbxtypes")
         self.assertEqual(status, 0, err)
+        self.assertIn("pub fn __xtypes_scc_Node() -> &'static [::rustorb_xtypes::types::Type; 2] {", text)
+        self.assertIn('let f0 = ::rustorb_xtypes::types::Type::forward("M::Node");', text)
+        self.assertIn('f0.define(t0.clone()).expect("a new declaration");', text)
+        self.assertIn("__xtypes_scc_Node()[1].clone()", text)  # NodeSeq
+        self.assertIn("pub fn __xtypes_scc_A() -> &'static [::rustorb_xtypes::types::Type; 2] {", text)
+        # The key holder of Node (all members) contains Node: no bound.
+        self.assertIn("fn max_key_end(_offset: usize) -> Option<usize> {\n            None", text)
+        # That of A is its key only, and B reaches A only through it.
+        self.assertEqual(text.count("fn max_key_end(_offset: usize)"), 1)
+        status, err, text = run(
+            "struct Node { long v; sequence<Node> next; };", "-Wbdds_only", "-Wbxtypes")
+        self.assertEqual(status, 0, err)
+        self.assertIn("__xtypes_scc_Node()[0].clone()", text)
 
+
+class BitsetTest(unittest.TestCase):
+    IDL = """
+        module M {
+          bitset Base { bitfield<2> lo; };
+          bitset Flags : Base {
+            bitfield<3> mode; bitfield<1> on; bitfield<4>; bitfield<5, short> delta;
+          };
+        };
+        """
+
+    def test_struct_and_bits(self):
+        status, err, text = run(self.IDL, "-Wbdds_only", "-Wbxtypes")
+        self.assertEqual(status, 0, err)
+        self.assertIn("pub struct Flags {", text)
+        self.assertIn("pub lo: u8,", text)
+        self.assertIn("pub on: bool,", text)
+        self.assertIn("pub delta: i16,", text)
+        # 15 bits: a u16, the base's field first.
+        self.assertIn("pub fn to_bits(self) -> u16 {", text)
+        self.assertIn("(((self.delta as u64) & 0x1f) << 10)", text)
+        self.assertIn("delta: ((((b >> 10) << 59) as i64) >> 59) as i16,", text)
+        self.assertIn(
+            '::rustorb_xtypes::types::Bitfield { name: "mode".into(), position: 2, bitcount: 3, '
+            "holder: ::rustorb_xtypes::types::Primitive::Byte },", text)
+
+    def test_refused(self):
+        status, err, _ = run(self.IDL)
+        self.assertEqual(status, 1)
+        self.assertIn("only for DDS", err)
+        status, err, _ = run("bitset B { bitfield<3, boolean> b; };", "-Wbdds_only")
+        self.assertEqual(status, 1)
+        self.assertIn("does not hold", err)
 
 if __name__ == "__main__":
     unittest.main()

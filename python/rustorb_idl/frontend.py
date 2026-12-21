@@ -228,6 +228,64 @@ def is_bitset(n):
 # Types of IDL 4 that only the C++ backend maps.
 CXX_ONLY = {"int8": "int8", "bitmask": "bitmask", "bitset": "bitset"}
 
+# The bits each type of a bitfield holds.
+BITFIELD_BITS = {
+    "boolean": 1,
+    "octet": 8,
+    "int8": 8,
+    "short": 16,
+    "ushort": 16,
+    "long": 32,
+    "ulong": 32,
+    "longlong": 64,
+    "ulonglong": 64,
+}
+
+
+class Bitfield(object):
+    """A named bitfield of a bitset, as the DDS backends see it: ``name``,
+    ``position`` (its first bit, counted from the least significant, after
+    the bits of the base bitsets), ``bits`` and ``kind`` (the kind of its
+    type: ``"boolean"`` or an integer kind of :data:`BITFIELD_BITS`)."""
+
+    def __init__(self, name, position, bits, kind):
+        self.name = name
+        self.position = position
+        self.bits = bits
+        self.kind = kind
+
+    @property
+    def signed(self):
+        return self.kind in ("int8", "short", "long", "longlong")
+
+
+def bitset_fields(node):
+    """The named bitfields of the bitset ``node``, those of its base
+    bitsets first (IDL 4.2, 7.4.13.4.3.2); the unnamed ones only move the
+    position of the next."""
+    out = []
+    for f in node.members:
+        kind = BASIC.get(" ".join(str(f.type).split()))
+        if kind not in BITFIELD_BITS:
+            raise GeneratorError("a bitfield of %s is not supported (%s)" % (f.type, f.name), node)
+        if not 1 <= f.bits <= BITFIELD_BITS[kind]:
+            raise GeneratorError(
+                "the bitfield %s has %d bits, which %s does not hold" % (f.name, f.bits, f.type), node
+            )
+        out.append(Bitfield(f.name, f.position, f.bits, kind))
+    return out
+
+
+def bitset_holder_bits(fields):
+    """The bits of the unsigned integer a bitset is serialized as: 8, 16,
+    32 or 64, the smallest that holds the end of the last named bitfield
+    (rustorb-xtypes's BitsetType)."""
+    end = max([f.position + f.bits for f in fields] or [0])
+    for n in (8, 16, 32):
+        if end <= n:
+            return n
+    return 64
+
 
 def is_native(n):
     return isinstance(n, idl_native.IDLNative)

@@ -42,6 +42,7 @@ The annotations read are the ones of the Rust, Python and C++ backends
 """
 
 from . import frontend as fe
+from . import recursion
 from .cxx_dds import EXTENSIBILITY as _EXT
 from .cxx_dds import NOT_YET
 from .java_backend import BASIC, JavaBackend, Options, Writer, java_name
@@ -164,6 +165,8 @@ class JavaDdsTypes(JavaBackend):
             return "byte"
         if k == "bitmask":
             return "java.util.BitSet"
+        if k == "bitset":
+            return self.scoped(t.node)
         if k in ("any", "TypeCode", "Object", "fixed"):
             raise fe.GeneratorError("%s has no form in DDS" % k, where)
         if k == "named":
@@ -219,19 +222,47 @@ class JavaDdsTypes(JavaBackend):
             self.enum(node)
         elif fe.is_bitmask(node):
             self.bitmask(node)
-        elif fe.is_struct(node) and not fe.is_exception(node):
+        elif fe.is_bitset(node):
+            self.bitset(node)
+        elif (fe.is_struct(node) and not fe.is_exception(node)) or fe.is_union(node):
             if fe.is_forward(node):
-                raise fe.GeneratorError(
-                    "forward declarations (of %s) are not supported for DDS" % node.name, node)
-            self.struct(node)
-        elif fe.is_union(node):
-            if fe.is_forward(node):
-                raise fe.GeneratorError(
-                    "forward declarations (of %s) are not supported for DDS" % node.name, node)
-            self.union(node)
+                # Declared, defined later (a recursive type): Java needs
+                # no declaration.
+                recursion.full(node)
+            elif fe.is_struct(node):
+                self.struct(node)
+            else:
+                self.union(node)
         # Typedefs have no class in Java. Interfaces, exceptions,
-        # valuetypes, natives and bitsets have no DDS form; -Wbdds_only
-        # leaves them out.
+        # valuetypes and natives have no DDS form; -Wbdds_only leaves
+        # them out.
+
+    def bitset(self, node):
+        """A class of the named bitfields, those of the base bitsets first:
+        ``boolean`` or the Java integer type of each."""
+        name = java_name(node.name)
+        fields = fe.bitset_fields(node)
+        w = Writer()
+        w(self.class_head(name))
+        w.indent()
+        w("private static final long serialVersionUID = 1L;")
+        w()
+        for f in fields:
+            w("/** bitfield<%d> at bit %d. */" % (f.bits, f.position))
+            w("public %s %s;" % (JBASIC[f.kind], java_name(f.name)))
+        if fields:
+            w()
+        w("public %s() {}" % name)
+        if fields:
+            params = ", ".join("%s %s" % (JBASIC[f.kind], java_name(f.name)) for f in fields)
+            w()
+            w("public %s(%s) {" % (name, params))
+            for f in fields:
+                w("    this.%s = %s;" % (java_name(f.name), java_name(f.name)))
+            w("}")
+        w.dedent()
+        w("}")
+        self.add(node, name, w.text())
 
     def enum(self, node):
         name = java_name(node.name)
@@ -361,6 +392,12 @@ def init_value(types, w, t, target, tag, zero, standalone, where=None):
     if k == "bitmask":
         w("%s = new java.util.BitSet();" % target)
         return
+    if k == "bitset":
+        if standalone:
+            w("%s = new %s();" % (target, types.scoped(t.node)))
+        else:
+            w("%s = %s.INSTANCE.newValue();" % (target, types.scoped(t.node, "Codec")))
+        return
     if k == "named":
         n = types.full(t.node)
         if fe.is_typedef(n):
@@ -410,6 +447,11 @@ class JavaDds(object):
         self.extensibility = extensibility
         self.idl_name = types.idl_name
         self.dds_only = isinstance(types, JavaDdsTypes)
+        # Recursive types (DDS-XTypes 7.3.4.8): the builders of the types
+        # of a group written so far, and the Java expressions of the types
+        # of the group inside the method that builds them.
+        self.scc_builds = {}
+        self.local = {}
 
     # -- names -----------------------------------------------------------
 
@@ -441,9 +483,17 @@ class JavaDds(object):
         if not (fe.is_typedef(n) or fe.is_struct(n) or fe.is_union(n) or fe.is_enum(n)
                 or fe.is_bitmask(n)) or fe.is_exception(n):
             raise fe.GeneratorError("the %s %s has no form in DDS" % (fe.kind_name(n), n.name), where)
-        if fe.is_forward(n):
+
+    def check_by_value(self, node):
+        """Refuses a recursive type that holds itself (or another type of
+        its group) by value, other than in an @optional member: a new value
+        would never end."""
+        held = recursion.held_by_value(node, fe.is_optional)
+        if held:
+            m, t = held
             raise fe.GeneratorError(
-                "%s is only declared: recursive types are not supported for DDS" % n.name, where)
+                "%s holds %s, which depends on %s, by value: in Java a recursive type is held "
+                "only through a sequence or an @optional member" % (node.name, t.name, node.name), m)
 
     def type_expr(self, t, where):
         """A Java expression for the TypeRef of a type."""
@@ -458,11 +508,14 @@ class JavaDds(object):
             dims, content = array_dims(t)
             return "%s.array(%s, %s)" % (TYPES, self.type_expr(content, where),
                                          ", ".join(str(d) for d in dims))
-        if k == "bitmask":
+        if k in ("bitmask", "bitset"):
             return self.codec_class(t.node) + ".type()"
         if k == "named":
             n = self.types.full(t.node)
             self.check_named(n, where)
+            local = self.local.get(id(n))
+            if local is not None:
+                return local
             return self.codec_class(n) + ".type()"
         raise fe.GeneratorError("%s has no form in DDS" % k, where)
 
@@ -532,8 +585,8 @@ class JavaDds(object):
                 w("}")
         elif self.is_bitmask(t):
             w("$out.writeBitmask(%s.bits(%s));" % (self.codec_class(t.node), expr))
-        elif k == "named":
-            w("%s.INSTANCE.write($out, %s);" % (self.codec_class(t.node), expr))
+        elif k in ("named", "bitset"):
+            w("%s.INSTANCE.write($out, %s);" % (self.codec_class(self.types.full(t.node)), expr))
         else:
             raise fe.GeneratorError("%s has no form in DDS" % k, where)
 
@@ -601,8 +654,8 @@ class JavaDds(object):
                 w("}")
         elif self.is_bitmask(t):
             w("%s = %s.of($in.readBitmask());" % (target, self.codec_class(t.node)))
-        elif k == "named":
-            w("%s = %s.INSTANCE.read($in);" % (target, self.codec_class(t.node)))
+        elif k in ("named", "bitset"):
+            w("%s = %s.INSTANCE.read($in);" % (target, self.codec_class(self.types.full(t.node))))
         else:
             raise fe.GeneratorError("%s has no form in DDS" % k, where)
 
@@ -629,24 +682,21 @@ class JavaDds(object):
                 self.enum(n)
             elif fe.is_bitmask(n):
                 self.bitmask(n)
+            elif fe.is_bitset(n):
+                self.bitset(n)
             elif fe.is_typedef(n):
                 self.typedef(n)
-            elif fe.is_struct(n) and not fe.is_exception(n):
+            elif (fe.is_struct(n) and not fe.is_exception(n)) or fe.is_union(n):
                 if fe.is_forward(n):
-                    if self.dds_only:
-                        raise fe.GeneratorError(
-                            "forward declarations (of %s) are not supported for DDS" % n.name, n)
-                    continue
-                self.struct(n)
-            elif fe.is_union(n):
-                if fe.is_forward(n):
-                    if self.dds_only:
-                        raise fe.GeneratorError(
-                            "forward declarations (of %s) are not supported for DDS" % n.name, n)
-                    continue
-                self.union(n)
-            # Interfaces, exceptions, valuetypes, natives and bitsets have
-            # no DDS form; they are left to the CORBA code.
+                    recursion.full(n)
+                elif fe.is_struct(n):
+                    self.check_by_value(n)
+                    self.struct(n)
+                else:
+                    self.check_by_value(n)
+                    self.union(n)
+            # Interfaces, exceptions and valuetypes have no DDS form; they
+            # are left to the CORBA code.
         return self.types.files
 
     def codec(self, node, build, jtype=None, body=None):
@@ -654,6 +704,22 @@ class JavaDds(object):
         that return the TypeRef; with ``jtype``, the class is the Codec of
         that Java type and ``body(w)`` writes its methods."""
         name = java_name(node.name) + "Codec"
+        group = recursion.scc(node)
+        scc_method = None
+        if group:
+            # Built with the other types of its group, by the codec of the
+            # first of them.
+            self.scc_builds[id(node)] = build
+            i = [id(g) for g in group].index(id(node))
+            leader = self.codec_class(group[0])
+            build = lambda w: w("return %s.sccTypes()[%d];" % (leader, i))  # noqa: E731
+            if all(id(g) in self.scc_builds for g in group):
+                scc_method = self.scc(group)
+                if group[0] is not node:
+                    # Added to the leader's class, written already.
+                    self.types.files[self.class_key(group[0])] = self.add_method(
+                        self.types.files[self.class_key(group[0])], scc_method)
+                    scc_method = None
         w = Writer()
         what = "%s %s" % (fe.kind_name(node), self.type_name(node))
         w("/** The DDS type support of the %s (rustorb-dds). */" % what)
@@ -712,10 +778,89 @@ class JavaDds(object):
         if body:
             w()
             body(w)
+        if scc_method:
+            w()
+            w.lines.extend("    " * w.level + l if l else "" for l in scc_method)
         w.dedent()
         w("}")
         self.check_scope(node)
         self.types.add(node, name, w.text())
+
+    def class_key(self, node):
+        """The key of the codec class of ``node`` in ``self.types.files``."""
+        return (self.types.package_of(node), java_name(node.name) + "Codec")
+
+    def add_method(self, text, lines):
+        """The class ``text`` with the method ``lines`` added at its end."""
+        head, _, tail = text.rstrip("\n").rpartition("\n}")
+        body = "\n".join("    " + l if l else "" for l in lines)
+        return head + "\n\n" + body + "\n}" + tail + "\n"
+
+    def scc(self, group):
+        """The lines of the method ``sccTypes()`` that builds the types of
+        ``group``, which depend on each other (DDS-XTypes 7.3.4.8): each
+        struct and union is declared first (Types.forward), the types refer
+        to the declarations, and the declarations are then defined."""
+        n = len(group)
+        w = Writer()
+        w("private static volatile %s.TypeRef[] sccTypes;" % RD)
+        w()
+        names = ", ".join(self.type_name(g) for g in group)
+        w("/** The DDS-XTypes types of %s, which depend on each other (built once). */" % names)
+        w("public static %s.TypeRef[] sccTypes() {" % RD)
+        w.indent()
+        w("%s.TypeRef[] t = sccTypes;" % RD)
+        w("if (t != null) {")
+        w("    return t;")
+        w("}")
+        w("synchronized (%s.class) {" % java_name(group[0].name + "Codec"))
+        w.indent()
+        w("if (sccTypes == null) {")
+        w.indent()
+        local = {}
+        declared = []
+        for i, g in enumerate(group):
+            if not fe.is_typedef(g):
+                w('%s.TypeRef f%d = %s.forward("%s");' % (RD, i, TYPES, self.type_name(g)))
+                local[id(g)] = "f%d" % i
+                declared.append(i)
+        order = []
+        typedefs = [i for i, g in enumerate(group) if fe.is_typedef(g)]
+        while typedefs:
+            for i in typedefs:
+                inner = [d for d in recursion.deps(group[i]) if fe.is_typedef(d)]
+                if all(id(d) in local or not any(d is g for g in group) for d in inner):
+                    order.append(i)
+                    local[id(group[i])] = "t%d" % i
+                    typedefs.remove(i)
+                    break
+        order.extend(i for i, g in enumerate(group) if not fe.is_typedef(g))
+        for i, g in enumerate(group):
+            if not fe.is_typedef(g):
+                local[id(g)] = "f%d" % i
+        self.local = local
+        try:
+            for i in order:
+                b = Writer()
+                self.scc_builds[id(group[i])](b)
+                first = b.lines[0]
+                assert first.startswith("return "), first
+                w("%s.TypeRef t%d = %s" % (RD, i, first[len("return "):]))
+                for line in b.lines[1:]:
+                    w(line)
+        finally:
+            self.local = {}
+        for i in declared:
+            w("%s.define(f%d, t%d);" % (TYPES, i, i))
+        w("sccTypes = new %s.TypeRef[] {%s};" % (RD, ", ".join("t%d" % i for i in range(n))))
+        w.dedent()
+        w("}")
+        w("return sccTypes;")
+        w.dedent()
+        w("}")
+        w.dedent()
+        w("}")
+        return w.lines
 
     def enum(self, node):
         bits = fe.bit_bound(node, 32, 1, 32)
@@ -790,6 +935,81 @@ class JavaDds(object):
             w("}")
 
         self.codec(node, build, None, body)
+
+    def bitset(self, node):
+        """The codec of a bitset: one integer of the bits, each bitfield at
+        its position (Types.BitsetBuilder)."""
+        fields = fe.bitset_fields(node)
+        c = self.jclass(node)
+
+        def build(w):
+            w('return new %s.BitsetBuilder("%s")' % (TYPES, self.type_name(node)))
+            for f in fields:
+                w('        .field("%s", %d, %d, %s.%s)' % (f.name, f.position, f.bits, TYPES,
+                                                       TYPE_KIND[f.kind]))
+            w("        .build();")
+
+        def body(w):
+            w("@Override")
+            w("public %s newValue() {" % c)
+            w("    return new %s();" % c)
+            w("}")
+            w()
+            w("@Override")
+            w("public void write(%s.Out $out, %s v) {" % (RD, c))
+            w("    $out.writeBitmask(bits(v));")
+            w("}")
+            w()
+            w("@Override")
+            w("public %s read(%s.In $in) {" % (c, RD))
+            w("    return of($in.readBitmask());")
+            w("}")
+            w()
+            w("/** The bits of a value, as they are sent: each bitfield at its position. */")
+            w("public static long bits(%s v) {" % c)
+            w.indent()
+            parts = []
+            for f in fields:
+                n = java_name(f.name)
+                if f.kind == "boolean":
+                    v = "(v.%s ? 1L : 0L)" % n
+                elif f.bits < 64:
+                    v = "((long) v.%s & 0x%xL)" % (n, (1 << f.bits) - 1)
+                else:
+                    v = "v.%s" % n
+                if f.position:
+                    v = "(%s << %d)" % (v, f.position)
+                parts.append(v)
+            w("return %s;" % (" | ".join(parts) or "0L"))
+            w.dedent()
+            w("}")
+            w()
+            w("/** The value of some bits; the bits beyond the bitfields are dropped. */")
+            w("public static %s of(long bits) {" % c)
+            w.indent()
+            w("%s v = new %s();" % (c, c))
+            for f in fields:
+                n = java_name(f.name)
+                b = "(bits >>> %d)" % f.position if f.position else "bits"
+                jt = JBASIC[f.kind]
+                if f.kind == "boolean":
+                    w("v.%s = (%s & 1L) != 0;" % (n, b))
+                elif f.signed:
+                    # Sign-extended: the top bit of the field is its sign.
+                    shift = 64 - f.bits
+                    if shift:
+                        w("v.%s = (%s) ((%s << %d) >> %d);" % (n, jt, b, shift, shift))
+                    else:
+                        w("v.%s = %s;" % (n, b))
+                elif f.bits < 64:
+                    w("v.%s = (%s) (%s & 0x%xL);" % (n, jt, b, (1 << f.bits) - 1))
+                else:
+                    w("v.%s = %s;" % (n, b))
+            w("return v;")
+            w.dedent()
+            w("}")
+
+        self.codec(node, build, c, body)
 
     def typedef(self, node):
         self.check_scope(node)

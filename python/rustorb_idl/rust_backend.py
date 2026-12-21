@@ -418,7 +418,7 @@ class RustBackend(DdsMixin, RpcMixin):
             return self.R + "::Octets"
         if self.dds and k == "int8":
             return "i8"
-        if self.dds and k == "bitmask":
+        if self.dds and k in ("bitmask", "bitset"):
             return self.ref(t.node, cur)
         if not self.corba:
             self.check_dds(t, where)
@@ -582,7 +582,7 @@ class RustBackend(DdsMixin, RpcMixin):
     def props(self, t, seen=()):
         """``(copy, partial_eq, eq, default)`` of the Rust type of ``t``."""
         k = t.kind
-        if k in BASIC or k in ("int8", "bitmask"):
+        if k in BASIC or k in ("int8", "bitmask", "bitset"):
             f = k in ("float", "double")
             return (True, True, not f, True)
         if k == "longdouble":
@@ -976,6 +976,8 @@ class RustBackend(DdsMixin, RpcMixin):
             self.union(w, node, cur)
         elif fe.is_bitmask(node):
             self.bitmask(w, node, cur)
+        elif fe.is_bitset(node):
+            self.bitset(w, node, cur)
         elif not self.corba and rpc.service_of(node) is not None:
             self.rpc_service(w, node, cur)
         elif not self.corba and (
@@ -1116,7 +1118,7 @@ class RustBackend(DdsMixin, RpcMixin):
         w("}")
         w()
         if self.dds:
-            self.dds_enum(w, node, name)
+            self.dds_enum(w, node, name, cur)
         if not self.corba:
             return
         self.idl_type(

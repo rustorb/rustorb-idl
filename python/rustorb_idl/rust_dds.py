@@ -17,9 +17,13 @@ The annotations read here are ``@key``, ``@id``, ``@autoid``, ``@hashid``,
 ``@appendable``, ``@mutable``, ``@extensibility``, ``@nested``,
 ``@default_nested``, ``@topic``, ``@bit_bound``, ``@value``,
 ``@position`` and ``@default_literal`` (see frontend.py).
+
+Recursive types (DDS-XTypes 7.3.4.8) and bitsets are written as
+rustorb-dds describes them; see recursion.py and :meth:`DdsMixin.bitset`.
 """
 
 from . import frontend as fe
+from . import recursion
 
 # basic IDL type -> descriptor (a TypeSupport) of rustorb-typesupport, or a
 # Rust type that is its own descriptor.
@@ -44,7 +48,6 @@ NO_DDS = {
     "TypeCode": "TypeCode",
     "Principal": "Principal",
     "fixed": "fixed",
-    "bitset": "bitset",
     "void": "void",
 }
 
@@ -139,7 +142,7 @@ class DdsMixin(object):
             return "%s::Seq<%s>" % (TS, inner)
         if k == "array":
             return "%s::Array<%s, %d>" % (TS, self.dds_desc(t.content, cur, where), t.length)
-        if k == "bitmask":
+        if k in ("bitmask", "bitset"):
             return self.ref(t.node, cur)
         if k == "named":
             n = self.full(t.node)
@@ -199,7 +202,19 @@ class DdsMixin(object):
             DdsMember(m, f, fe.type_of(m.type, m), mid) for m, f, mid in zip(ms, fields, ids)
         ]
 
+    def check_by_value(self, node):
+        """Refuses a recursive type that holds itself (or another type of
+        its group) by value: a Rust type cannot, but through a sequence or
+        ``@external`` (a Box)."""
+        held = recursion.held_by_value(node, lambda m: not self.corba and fe.is_external(m))
+        if held:
+            m, t = held
+            raise fe.GeneratorError(
+                "%s holds %s, which depends on %s, by value: in Rust a recursive type is held "
+                "only through a sequence or @external" % (node.name, t.name, node.name), m)
+
     def dds_struct(self, w, node, cur, name, fields):
+        self.check_by_value(node)
         members = self.dds_members(node, fields)
         kind = fe.extensibility(node, self.default_extensibility())
         TS, TST = self.TS, self.TST
@@ -307,6 +322,15 @@ class DdsMixin(object):
         w.dedent()
         w("}")
         w()
+        if recursion.is_recursive(node, key_deps):
+            self.dds_unbounded_key(w)
+            w.dedent()
+            w("}")
+            w()
+            self.dds_topic(w, node, name, kind, bool(keys))
+            if self.opt.xtypes:
+                self.xtypes_impl(w, node, cur, name)
+            return
         w("fn max_key_end(offset: usize) -> Option<usize> {")
         w.indent()
         for m in holder:
@@ -322,7 +346,14 @@ class DdsMixin(object):
         w()
         self.dds_topic(w, node, name, kind, bool(keys))
         if self.opt.xtypes:
-            self.xtypes_struct(w, node, cur, name, members, kind)
+            self.xtypes_impl(w, node, cur, name)
+
+    def dds_unbounded_key(self, w):
+        """``max_key_end`` of a type whose key holder contains itself: it
+        has no bound."""
+        w("fn max_key_end(_offset: usize) -> Option<usize> {")
+        w("    None")
+        w("}")
 
     def dds_topic(self, w, node, name, kind, keyed):
         if fe.is_nested(node):
@@ -356,6 +387,7 @@ class DdsMixin(object):
                     "@optional, @external and @key are not supported on union members (%s)" % m.name,
                     m,
                 )
+        self.check_by_value(node)
         TS, TST = self.TS, self.TST
         agg = TS + "::aggregate"
         dd = self.dds_desc(disc, cur, node)
@@ -450,21 +482,24 @@ class DdsMixin(object):
         w.dedent()
         w("}")
         w()
-        w("fn max_key_end(offset: usize) -> Option<usize> {")
-        w.indent()
-        w("let offset = <%s as %s>::max_key_end(offset)?;" % (dd, TST))
-        w("let end = offset;")
-        for _, _, t in cases:
-            w("let end = end.max(<%s as %s>::max_key_end(offset)?);" % (self.dds_desc(t, cur, node), TST))
-        w("Some(end)")
-        w.dedent()
-        w("}")
+        if recursion.is_recursive(node, key_deps):
+            self.dds_unbounded_key(w)
+        else:
+            w("fn max_key_end(offset: usize) -> Option<usize> {")
+            w.indent()
+            w("let offset = <%s as %s>::max_key_end(offset)?;" % (dd, TST))
+            w("let end = offset;")
+            for _, _, t in cases:
+                w("let end = end.max(<%s as %s>::max_key_end(offset)?);" % (self.dds_desc(t, cur, node), TST))
+            w("Some(end)")
+            w.dedent()
+            w("}")
         w.dedent()
         w("}")
         w()
         self.dds_topic(w, node, name, kind, False)
         if self.opt.xtypes:
-            self.xtypes_union(w, node, cur, name, disc, cases, default_index, kind)
+            self.xtypes_impl(w, node, cur, name)
 
     # -- enums -----------------------------------------------------------
 
@@ -495,7 +530,7 @@ class DdsMixin(object):
         w("    }")
         w("}")
 
-    def dds_enum(self, w, node, name):
+    def dds_enum(self, w, node, name, cur):
         bits = fe.bit_bound(node, 32, 1, 32)
         holder = enum_holder(bits)
         lo, hi = -(1 << (int(holder[1:]) - 1)), (1 << (int(holder[1:]) - 1)) - 1
@@ -527,7 +562,7 @@ class DdsMixin(object):
         w("}")
         w()
         if self.opt.xtypes:
-            self.xtypes_enum(w, node, name, bits)
+            self.xtypes_impl(w, node, cur, name)
 
     # -- bitmasks --------------------------------------------------------
 
@@ -608,7 +643,111 @@ class DdsMixin(object):
         w("}")
         w()
         if self.opt.xtypes:
-            self.xtypes_bitmask(w, node, name, bits)
+            self.xtypes_impl(w, node, cur, name)
+
+    # -- bitsets ---------------------------------------------------------
+
+    def bitset(self, w, node, cur):
+        """A struct of the named bitfields, sent as the smallest unsigned
+        integer that holds them, the first bitfield in the least
+        significant bits (rustorb-xtypes's BitsetType)."""
+        if not self.dds:
+            raise fe.GeneratorError(
+                "bitset %s is mapped to Rust only for DDS (-Wbdds or -Wbdds_only)" % node.name, node
+            )
+        from .rust_backend import ident, snake
+
+        name = self.item_name(node)
+        self.claim(cur, name, "bitset %s" % node.name, node)
+        fields = fe.bitset_fields(node)
+        names = [ident(snake(f.name)) for f in fields]
+        if len(set(names)) != len(names):
+            raise fe.GeneratorError("bitfields of %s map to the same Rust name" % node.name, node)
+        bits = fe.bitset_holder_bits(fields)
+        holder = "u%d" % bits
+        TS, TST = self.TS, self.TST
+        self.doc(w, node, "IDL bitset")
+        w("#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]")
+        w("pub struct %s {" % name)
+        for f, n in zip(fields, names):
+            w("    /// `bitfield<%d>` at bit %d." % (f.bits, f.position))
+            w("    pub %s: %s," % (n, RUST_BITFIELD[f.kind]))
+        w("}")
+        w()
+        w("impl %s {" % name)
+        w.indent()
+        w("/// The bits, as they are sent: each bitfield at its position.")
+        w("pub fn to_bits(self) -> %s {" % holder)
+        w.indent()
+        if fields:
+            parts = []
+            for f, n in zip(fields, names):
+                rt = RUST_BITFIELD[f.kind]
+                if rt == "bool" or not f.signed:
+                    v = "u64::from(self.%s)" % n
+                else:
+                    v = "(self.%s as u64)" % n
+                if f.kind != "boolean" and f.bits < 64:
+                    v = "(%s & 0x%x)" % (v, (1 << f.bits) - 1)
+                if f.position:
+                    v = "(%s << %d)" % (v, f.position)
+                parts.append(v)
+            expr = " | ".join(parts)
+            w("(%s) as %s" % (expr, holder) if bits < 64 else expr)
+        else:
+            w("0")
+        w.dedent()
+        w("}")
+        w()
+        w("/// The bitfields of the bits `bits`; the bits beyond them are dropped.")
+        w("pub fn from_bits(%s: %s) -> %s {" % ("bits" if fields else "_bits", holder, name))
+        w.indent()
+        if fields:
+            w("let b = u64::from(bits);" if bits < 64 else "let b = bits;")
+        w("%s {" % name)
+        for f, n in zip(fields, names):
+            rt = RUST_BITFIELD[f.kind]
+            v = "(b >> %d)" % f.position if f.position else "b"
+            if f.kind == "boolean":
+                w("    %s: %s & 1 != 0," % (n, v))
+            elif f.signed:
+                # Sign-extended: the top bit of the field is its sign.
+                shift = 64 - f.bits
+                if shift:
+                    w("    %s: (((%s << %d) as i64) >> %d) as %s," % (n, v, shift, shift, rt))
+                else:
+                    w("    %s: %s as %s," % (n, v, rt))
+            else:
+                if f.bits < 64:
+                    w("    %s: (%s & 0x%x) as %s," % (n, v, (1 << f.bits) - 1, rt))
+                else:
+                    w("    %s: %s," % (n, v))
+        w("}")
+        w.dedent()
+        w("}")
+        w.dedent()
+        w("}")
+        w()
+        w("impl %s for %s {" % (TST, name))
+        w.indent()
+        w("type Rust = %s;" % name)
+        w()
+        w("fn write(v: &%s, enc: &mut %s::Encoder) -> %s::Result<()> {" % (name, TS, TS))
+        w("    <%s as %s>::write(&v.to_bits(), enc)" % (holder, TST))
+        w("}")
+        w()
+        w("fn read(dec: &mut %s::Decoder<'_>) -> %s::Result<%s> {" % (TS, TS, name))
+        w("    <%s as %s>::read(dec).map(%s::from_bits)" % (holder, TST, name))
+        w("}")
+        w()
+        w("fn max_key_end(offset: usize) -> Option<usize> {")
+        w("    <%s as %s>::max_key_end(offset)" % (holder, TST))
+        w("}")
+        w.dedent()
+        w("}")
+        w()
+        if self.opt.xtypes:
+            self.xtypes_impl(w, node, cur, name)
 
     # -- DDS-XTypes descriptions (-Wbxtypes) ---------------------------------
     #
@@ -639,28 +778,132 @@ class DdsMixin(object):
         w.dedent()
         w("}")
 
-    def xtypes_impl(self, w, node, name, body):
-        self.xtypes_check_cycle(node)
+    def xtypes_scc_ref(self, group, node, cur):
+        """``path()[i]``: the description of ``node`` (a member of the
+        recursive types ``group``) from the function of ``group``."""
+        leader = group[0]
+        path = self.ref(leader, cur, name=xtypes_scc_fn(self.item_name(leader)))
+        i = [id(n) for n in group].index(id(self.full(node)))
+        return "%s()[%d].clone()" % (path, i)
+
+    def xtypes_impl(self, w, node, cur, name):
+        """The impl of DescribeType of a struct, union, enum, bitmask or
+        bitset."""
+        group = recursion.scc(node)
         w("impl %s::DescribeType for %s {" % (self.XT, name))
         w.indent()
-        self.xtypes_once(w, "fn describe_type() -> %s::Type" % self.XT, body)
+        header = "fn describe_type() -> %s::Type" % self.XT
+        if group:
+            w(header + " {")
+            w("    " + self.xtypes_scc_ref(group, node, cur))
+            w("}")
+        else:
+            self.xtypes_once(w, header, self.xtypes_body(node, cur))
+        w.dedent()
+        w("}")
+        w()
+        if group and group[0] is self.full(node):
+            self.xtypes_scc(w, group, cur)
+
+    def xtypes_typedef(self, w, node, cur, name, t):
+        group = recursion.scc(node)
+        w("/// The DDS-XTypes description of the typedef `%s`." % name)
+        w("#[doc(hidden)]")
+        w("#[allow(non_snake_case)]")
+        header = "pub fn %s() -> %s::Type" % (xtypes_typedef_fn(name), self.XT)
+        if group:
+            w(header + " {")
+            w("    " + self.xtypes_scc_ref(group, node, cur))
+            w("}")
+        else:
+            self.xtypes_once(w, header, self.xtypes_body(node, cur))
+        w()
+        if group and group[0] is node:
+            self.xtypes_scc(w, group, cur)
+
+    def xtypes_scc(self, w, group, cur):
+        """The function that describes the types of ``group``, which depend
+        on each other (DDS-XTypes 7.3.4.8): each struct and union is
+        declared first (``Type::forward``), the descriptions refer to the
+        declarations, and the declarations are then defined."""
+        XT = self.XT
+        leader = group[0]
+        if any(self.extern_of(n) is not None for n in group):
+            raise fe.GeneratorError(
+                "%s depends on itself through types of another IDL file" % leader.name, leader)
+        fn = xtypes_scc_fn(self.item_name(leader))
+        names = ", ".join("`%s`" % _qualified(n) for n in group)
+        w("/// The DDS-XTypes descriptions of %s, which depend on each other." % names)
+        w("#[doc(hidden)]")
+        w("#[allow(non_snake_case)]")
+        w("pub fn %s() -> &'static [%s::Type; %d] {" % (fn, XT, len(group)))
+        w.indent()
+        w("static TYPES: ::std::sync::OnceLock<[%s::Type; %d]> = ::std::sync::OnceLock::new();" % (XT, len(group)))
+        w("TYPES.get_or_init(|| {")
+        w.indent()
+        local = {}
+        declared = []
+        for i, n in enumerate(group):
+            if not fe.is_typedef(n):
+                w("let f%d = %s::Type::forward(%s);" % (i, XT, _rust_str(_qualified(n))))
+                local[id(n)] = "f%d.clone()" % i
+                declared.append(i)
+        # The typedefs first, each after those it names; then the structs
+        # and unions, which refer to the typedefs.
+        order = []
+        typedefs = [i for i, n in enumerate(group) if fe.is_typedef(n)]
+        while typedefs:
+            for i in typedefs:
+                inner = [d for d in recursion.deps(group[i]) if fe.is_typedef(d)]
+                if all(id(d) in local or not any(d is g for g in group) for d in inner):
+                    order.append(i)
+                    local[id(group[i])] = "t%d.clone()" % i
+                    typedefs.remove(i)
+                    break
+        order.extend(i for i, n in enumerate(group) if not fe.is_typedef(n))
+        for i, n in enumerate(group):
+            if not fe.is_typedef(n):
+                local[id(n)] = "f%d.clone()" % i
+        self.xtypes_local = local
+        try:
+            for i in order:
+                body = self.xtypes_body(group[i], cur)
+                w("let t%d = %s" % (i, body[0]))
+                for line in body[1:-1]:
+                    w(line)
+                w(body[-1] + ";")
+        finally:
+            self.xtypes_local = {}
+        for i in declared:
+            w('f%d.define(t%d.clone()).expect("a new declaration");' % (i, i))
+        w("[%s]" % ", ".join("t%d" % i for i in range(len(group))))
+        w.dedent()
+        w("})")
         w.dedent()
         w("}")
         w()
 
-    def xtypes_typedef(self, w, node, cur, name, t):
-        self.xtypes_check_cycle(node)
-        w("/// The DDS-XTypes description of the typedef `%s`." % name)
-        w("#[doc(hidden)]")
-        w("#[allow(non_snake_case)]")
-        body = [
-            "%s::Type::from(%s::AliasType {" % (self.XT, self.XT),
-            "    name: %s.into()," % _rust_str(_qualified(node)),
-            "    related: %s," % self.xtypes_expr(t, cur, node),
-            "})",
-        ]
-        self.xtypes_once(w, "pub fn %s() -> %s::Type" % (xtypes_typedef_fn(name), self.XT), body)
-        w()
+    def xtypes_body(self, node, cur):
+        """The lines of the Rust expression that describes the definition
+        ``node``."""
+        if fe.is_typedef(node):
+            return [
+                "%s::Type::from(%s::AliasType {" % (self.XT, self.XT),
+                "    name: %s.into()," % _rust_str(_qualified(node)),
+                "    related: %s," % self.xtypes_expr(fe.type_of(node.type, node), cur, node),
+                "})",
+            ]
+        if fe.is_struct(node):
+            return self.xtypes_struct(node, cur)
+        if fe.is_union(node):
+            return self.xtypes_union(node, cur)
+        if fe.is_enum(node):
+            return self.xtypes_enum(node)
+        if fe.is_bitmask(node):
+            return self.xtypes_bitmask(node)
+        if fe.is_bitset(node):
+            return self.xtypes_bitset(node)
+        raise fe.GeneratorError("no DDS-XTypes description for %s" % node.name, node)
 
     def xtypes_extensibility(self, kind):
         return "%s::Extensibility::%s" % (self.XT, kind.capitalize())
@@ -685,10 +928,13 @@ class DdsMixin(object):
                 content = content.content
             return "%s::Type::Array(::std::sync::Arc::new(%s::ArrayType { element: %s::Element::new(%s), dimensions: vec![%s] }))" % (
                 XT, XT, XT, self.xtypes_expr(content, cur, where), ", ".join(str(d) for d in dims))
-        if k == "bitmask":
+        if k in ("bitmask", "bitset"):
             return "<%s as %s::DescribeType>::describe_type()" % (self.ref(t.node, cur), XT)
         if k == "named":
             n = self.full(t.node)
+            local = getattr(self, "xtypes_local", {}).get(id(n))
+            if local is not None:
+                return local
             if fe.is_typedef(n):
                 path = self.ref(n, cur)
                 head, sep, last = path.rpartition("::")
@@ -696,9 +942,11 @@ class DdsMixin(object):
             return "<%s as %s::DescribeType>::describe_type()" % (self.ref(n, cur), XT)
         raise fe.GeneratorError("no DDS-XTypes description for %r" % t, where)
 
-    def xtypes_struct(self, w, node, cur, name, members, kind):
+    def xtypes_struct(self, node, cur):
         XT = self.XT
         TO = self.opt.xtypes + "::type_object"
+        members = self.dds_members(node, [None] * len(node.members))
+        kind = fe.extensibility(node, self.default_extensibility())
         mode = fe.autoid(node)
         body = [
             "%s::Type::from(%s::StructType {" % (XT, XT),
@@ -725,10 +973,12 @@ class DdsMixin(object):
             body.append("        },")
         body.append("    ],")
         body.append("})")
-        self.xtypes_impl(w, node, name, body)
+        return body
 
-    def xtypes_union(self, w, node, cur, name, disc, cases, default_index, kind):
+    def xtypes_union(self, node, cur):
         XT = self.XT
+        disc, cases, default_index = self.union_cases(node)
+        kind = fe.extensibility(node, self.default_extensibility())
         ids = fe.member_ids(node, list(node.members))
         rdisc = disc.resolved()
 
@@ -764,10 +1014,11 @@ class DdsMixin(object):
             body.append("        },")
         body.append("    ],")
         body.append("})")
-        self.xtypes_impl(w, node, name, body)
+        return body
 
-    def xtypes_enum(self, w, node, name, bits):
+    def xtypes_enum(self, node):
         XT = self.XT
+        bits = fe.bit_bound(node, 32, 1, 32)
         body = [
             "%s::Type::from(%s::EnumType {" % (XT, XT),
             "    name: %s.into()," % _rust_str(_qualified(node)),
@@ -780,14 +1031,14 @@ class DdsMixin(object):
                 XT, _rust_str(vname), value, _bool(fe.annotation(v, "default_literal") is not None)))
         body.append("    ],")
         body.append("})")
-        self.xtypes_impl(w, node, name, body)
+        return body
 
-    def xtypes_bitmask(self, w, node, name, bits):
+    def xtypes_bitmask(self, node):
         XT = self.XT
         body = [
             "%s::Type::from(%s::BitmaskType {" % (XT, XT),
             "    name: %s.into()," % _rust_str(_qualified(node)),
-            "    bit_bound: %d," % bits,
+            "    bit_bound: %d," % node.bit_bound,
             "    extensibility: %s," % self.xtypes_extensibility(fe.extensibility(node, "final")),
             "    flags: vec![",
         ]
@@ -795,42 +1046,54 @@ class DdsMixin(object):
             body.append("        %s::Bitflag { name: %s.into(), position: %d }," % (XT, _rust_str(v.name), v.position))
         body.append("    ],")
         body.append("})")
-        self.xtypes_impl(w, node, name, body)
+        return body
 
-    def xtypes_check_cycle(self, node):
-        """Types that depend on themselves are refused: rustorb-xtypes does
-        not build their TypeObjects yet (DDS-XTypes 7.3.4.8)."""
-        start = self.full(node)
-        seen = set()
-        todo = list(self.xtypes_deps(start))
-        while todo:
-            n = todo.pop()
-            if n is start:
-                raise fe.GeneratorError(
-                    "%s depends on itself, which -Wbxtypes does not support yet" % node.name, node)
-            if id(n) in seen:
-                continue
-            seen.add(id(n))
-            todo.extend(self.xtypes_deps(n))
+    def xtypes_bitset(self, node):
+        XT = self.XT
+        body = [
+            "%s::Type::from(%s::BitsetType {" % (XT, XT),
+            "    name: %s.into()," % _rust_str(_qualified(node)),
+            "    fields: vec![",
+        ]
+        for f in fe.bitset_fields(node):
+            body.append(
+                "        %s::Bitfield { name: %s.into(), position: %d, bitcount: %d, holder: %s::Primitive::%s },"
+                % (XT, _rust_str(f.name), f.position, f.bits, XT, XTYPES_PRIMITIVE[f.kind]))
+        body.append("    ],")
+        body.append("})")
+        return body
 
-    def xtypes_deps(self, n):
-        """The named types the definition ``n`` refers to."""
-        types = []
-        if fe.is_typedef(n):
-            types.append(fe.type_of(n.type, n))
-        elif fe.is_struct(n):
-            types.extend(fe.type_of(m.type, m) for m in n.members)
-        elif fe.is_union(n):
-            types.append(fe.type_of(n.discriminator_type, n))
-            types.extend(fe.type_of(m.type, m) for m in n.members)
-        out = []
-        while types:
-            t = types.pop()
-            if t.kind in ("sequence", "array"):
-                types.append(t.content)
-            elif t.kind == "named":
-                out.append(self.full(t.node))
-        return out
+
+def key_deps(n):
+    """The definitions whose ``max_key_end`` the ``max_key_end`` of ``n``
+    calls: those of the key members of a struct (all members without
+    keys), of the discriminator and members of a union, of the type of a
+    typedef."""
+    if fe.is_struct(n):
+        ms = list(n.members)
+        keys = [m for m in ms if fe.is_key(m)]
+        return recursion.named_types(fe.type_of(m.type, m) for m in (keys or ms))
+    return recursion.deps(n)
+
+
+def xtypes_scc_fn(name):
+    """The function that describes the recursive types of which ``name``
+    comes first (-Wbxtypes)."""
+    return "__xtypes_scc_" + name
+
+
+# The Rust type of a bitfield, by the kind of its IDL type.
+RUST_BITFIELD = {
+    "boolean": "bool",
+    "octet": "u8",
+    "int8": "i8",
+    "short": "i16",
+    "ushort": "u16",
+    "long": "i32",
+    "ulong": "u32",
+    "longlong": "i64",
+    "ulonglong": "u64",
+}
 
 
 XTYPES_PRIMITIVE = {
