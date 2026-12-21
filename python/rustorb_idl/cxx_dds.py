@@ -34,6 +34,7 @@ import os
 import re
 
 from . import frontend as fe
+from . import recursion
 from .cxx_backend import (
     BASIC,
     HEADER,
@@ -159,20 +160,57 @@ class CxxDdsTypes(CxxBackend):
             t = fe.type_of(node.type, node)
             w("using %s = %s;" % (cxx_name(node.name), self.ctype(t, node)))
             w()
-        elif fe.is_struct(node) and not fe.is_exception(node):
+        elif (fe.is_struct(node) and not fe.is_exception(node)) or fe.is_union(node):
             if fe.is_forward(node):
-                raise fe.GeneratorError(
-                    "forward declarations (of %s) are not supported for DDS" % node.name, node)
-            self.struct(w, node)
-        elif fe.is_union(node):
-            if fe.is_forward(node):
-                raise fe.GeneratorError(
-                    "forward declarations (of %s) are not supported for DDS" % node.name, node)
-            self.union(w, node)
+                # Declared, defined later: a recursive type.
+                recursion.full(node)
+                w("class %s;" % cxx_name(node.name))
+                w()
+            elif fe.is_struct(node):
+                self.check_by_value(node)
+                self.struct(w, node)
+            else:
+                self.check_by_value(node)
+                self.union(w, node)
         elif fe.is_bitmask(node):
             self.bitmask(w, node)
-        # Interfaces, exceptions, valuetypes, natives and bitsets have no
-        # DDS form; -Wbdds_only leaves them out.
+        elif fe.is_bitset(node):
+            self.dds_bitset(w, node)
+        # Interfaces, exceptions, valuetypes and natives have no DDS form;
+        # -Wbdds_only leaves them out.
+
+    def check_by_value(self, node):
+        """Refuses a recursive type that holds itself (or another type of
+        its group) by value, which a C++ class cannot: only through a
+        sequence."""
+        held = recursion.held_by_value(node)
+        if held:
+            m, t = held
+            raise fe.GeneratorError(
+                "%s holds %s, which depends on %s, by value: in C++ a recursive type is held "
+                "only through a sequence" % (node.name, t.name, node.name), m)
+
+    def dds_bitset(self, w, node):
+        """A class of the named bitfields (C++ bit-fields), those of the
+        base bitsets first."""
+        name = cxx_name(node.name)
+        fields = fe.bitset_fields(node)
+        w("struct %s {" % name)
+        w.indent()
+        for f in fields:
+            w("%s %s : %d;" % (BASIC[f.kind], cxx_name(f.name), f.bits))
+        w("friend bool operator==(const %s& a, const %s& b) {" % (name, name))
+        if fields:
+            w("  return %s;" % " && ".join("a.%s == b.%s" % ((cxx_name(f.name),) * 2) for f in fields))
+        else:
+            w("  (void)a;")
+            w("  (void)b;")
+            w("  return true;")
+        w("}")
+        w("friend bool operator!=(const %s& a, const %s& b) { return !(a == b); }" % (name, name))
+        w.dedent()
+        w("};")
+        w()
 
     def nested(self, w, scope):
         for d in fe.members_of(scope):
@@ -219,6 +257,11 @@ class CxxDds(object):
         self.base = file_base(spec.path)
         self.dds_only = isinstance(types, CxxDdsTypes)
         self.w = Writer()
+        # Recursive types (DDS-XTypes 7.3.4.8): the builders of the types
+        # of a group written so far, and the C++ expressions of the
+        # types of the group inside its builder.
+        self.scc_builds = {}
+        self.local = {}
 
     # -- names -----------------------------------------------------------
 
@@ -247,12 +290,11 @@ class CxxDds(object):
     # -- types -----------------------------------------------------------
 
     def check_named(self, n, where):
+        """The full definition of a named type."""
         if not (fe.is_typedef(n) or fe.is_struct(n) or fe.is_union(n) or fe.is_enum(n)
                 or fe.is_bitmask(n)) or fe.is_exception(n):
             raise fe.GeneratorError("the %s %s has no form in DDS" % (fe.kind_name(n), n.name), where)
-        if fe.is_forward(n):
-            raise fe.GeneratorError(
-                "%s is only declared: recursive types are not supported for DDS" % n.name, where)
+        return recursion.full(n)
 
     def type_expr(self, t, where):
         """A C++ expression for the ``const rdds_type*`` of a type, valid
@@ -270,11 +312,14 @@ class CxxDds(object):
             dims, content = self.array_dims(t)
             return "%s::array_type(%s, {%s}).get()" % (
                 RD, self.type_expr(content, where), ", ".join("%du" % d for d in dims))
-        if k == "bitmask":
+        if k in ("bitmask", "bitset"):
             return self.builder(t.node) + "()"
         if k == "named":
-            self.check_named(t.node, where)
-            return self.builder(t.node) + "()"
+            n = self.check_named(t.node, where)
+            local = self.local.get(id(n))
+            if local is not None:
+                return local
+            return self.builder(n) + "()"
         raise fe.GeneratorError("%s has no form in DDS" % k, where)
 
     def array_dims(self, t):
@@ -300,11 +345,10 @@ class CxxDds(object):
         if k == "array":
             dims, content = self.array_dims(t)
             return "%s::array<%s, %d>" % (SHAPE, self.shape(content, where), len(dims))
-        if k == "bitmask":
+        if k in ("bitmask", "bitset"):
             return "%s::type<%s>" % (SHAPE, self.cxx(t.node))
         if k == "named":
-            n = t.node
-            self.check_named(n, where)
+            n = self.check_named(t.node, where)
             if fe.is_typedef(n):
                 return self.shape(fe.type_of(n.type, n), where)
             return "%s::type<%s>" % (SHAPE, self.cxx(n))
@@ -335,26 +379,21 @@ class CxxDds(object):
                 self.enum(n)
             elif fe.is_bitmask(n):
                 self.bitmask(n)
+            elif fe.is_bitset(n):
+                self.bitset(n)
             elif fe.is_typedef(n):
                 self.typedef(n)
-            elif fe.is_struct(n) and not fe.is_exception(n):
+            elif (fe.is_struct(n) and not fe.is_exception(n)) or fe.is_union(n):
                 if fe.is_forward(n):
-                    if self.dds_only:
-                        raise fe.GeneratorError(
-                            "forward declarations (of %s) are not supported for DDS" % n.name, n)
-                    continue
-                self.struct(n)
-                if not fe.is_nested(n):
-                    topics.append(n)
-            elif fe.is_union(n):
-                if fe.is_forward(n):
-                    if self.dds_only:
-                        raise fe.GeneratorError(
-                            "forward declarations (of %s) are not supported for DDS" % n.name, n)
-                    continue
-                self.union(n)
-            # Interfaces, exceptions, valuetypes, natives and bitsets have
-            # no DDS form; they are left to the CORBA code.
+                    self.forward(n)
+                elif fe.is_struct(n):
+                    self.struct(n)
+                    if not fe.is_nested(n):
+                        topics.append(n)
+                else:
+                    self.union(n)
+            # Interfaces, exceptions and valuetypes have no DDS form; they
+            # are left to the CORBA code.
 
         w = Writer()
         guard = "RUSTORB_IDL_%s_DDS_HH" % re.sub(r"[^0-9A-Za-z]", "_", self.base).upper()
@@ -362,6 +401,9 @@ class CxxDds(object):
         w("#ifndef %s" % guard)
         w("#define %s" % guard)
         w()
+        if any("std::array<" in line for line in body.lines):
+            w("#include <array>")
+            w()
         w('#include "%s%s"' % (self.base, self.types.opt.header_suffix))
         for f in self.spec.included_files():
             w('#include "%s"' % dds_header_of_file(f))
@@ -391,26 +433,127 @@ class CxxDds(object):
         w("#endif")
         return w.text()
 
-    def builder_fn(self, node, build):
-        """The function that builds the type of ``node`` once; ``build``
-        writes the body of the lambda that returns its type_ref."""
+    def forward(self, node):
+        """A struct or union declared before it is defined (as for a
+        recursive type): its builder and its codec are declared, for the
+        types that use it before its definition."""
+        full = recursion.full(node)
+        w = self.w
+        self.in_ns(full, lambda: w("inline const rdds_type* %s();" % cxx_name(full.name)))
+        w("namespace rustorb {")
+        w("namespace dds {")
+        w("template <> struct codec<%s>;" % self.cxx(full))
+        w("}  // namespace dds")
+        w("}  // namespace rustorb")
+        w()
+
+    def in_ns(self, node, write):
+        """``write()`` in the namespace of the builder of ``node``."""
         w = self.w
         ns = IDL_NS + tuple(cxx_name(m) for m in fe.enclosing_modules(node))
         for n in ns:
             w("namespace %s {" % n)
-        w("inline const rdds_type* %s() {" % cxx_name(node.name))
-        w.indent()
-        w("static const %s::type_ref t = [] {" % RD)
-        w.indent()
-        build()
-        w.dedent()
-        w("}();")
-        w("return t.get();")
-        w.dedent()
-        w("}")
+        write()
         for n in reversed(ns):
             w("}  // namespace %s" % n)
         w()
+
+    def scc_fn(self, group):
+        return "rorb_scc_" + cxx_name(group[0].name)
+
+    def builder_fn(self, node, build):
+        """The function that builds the type of ``node`` once; ``build``
+        writes the body of the lambda that returns its type_ref. The
+        types that depend on each other are built together, by the
+        function of their group (:meth:`scc`)."""
+        w = self.w
+        group = recursion.scc(node)
+        if group:
+            first = not any(id(g) in self.scc_builds for g in group)
+            self.scc_builds[id(node)] = build
+            if first:
+                self.in_ns(group[0], lambda: w(
+                    "inline const std::array<%s::type_ref, %d>& %s();"
+                    % (RD, len(group), self.scc_fn(group))))
+            i = [id(g) for g in group].index(id(node))
+            path = self.builder(group[0]).rpartition("::")[0] + "::" + self.scc_fn(group)
+
+            def call():
+                w("inline const rdds_type* %s() { return %s()[%d].get(); }"
+                  % (cxx_name(node.name), path, i))
+
+            self.in_ns(node, call)
+            if all(id(g) in self.scc_builds for g in group):
+                self.in_ns(group[0], lambda: self.scc(group))
+            return
+
+        def single():
+            w("inline const rdds_type* %s() {" % cxx_name(node.name))
+            w.indent()
+            w("static const %s::type_ref t = [] {" % RD)
+            w.indent()
+            build()
+            w.dedent()
+            w("}();")
+            w("return t.get();")
+            w.dedent()
+            w("}")
+
+        self.in_ns(node, single)
+
+    def scc(self, group):
+        """The function that builds the types of ``group``, which depend on
+        each other (DDS-XTypes 7.3.4.8): each struct and union is declared
+        first (rdds_type_forward), the types refer to the declarations,
+        and the declarations are then defined (rdds_type_define)."""
+        w = self.w
+        n = len(group)
+        w("inline const std::array<%s::type_ref, %d>& %s() {" % (RD, n, self.scc_fn(group)))
+        w.indent()
+        w("static const std::array<%s::type_ref, %d> t = [] {" % (RD, n))
+        w.indent()
+        local = {}
+        declared = []
+        for i, g in enumerate(group):
+            if not fe.is_typedef(g):
+                w("rdds_type* f%d_ = nullptr;" % i)
+                w('%s::detail::check(rdds_type_forward("%s", &f%d_));' % (RD, self.type_name(g), i))
+                w("const %s::type_ref f%d(f%d_);" % (RD, i, i))
+                local[id(g)] = "f%d.get()" % i
+                declared.append(i)
+        order = []
+        typedefs = [i for i, g in enumerate(group) if fe.is_typedef(g)]
+        while typedefs:
+            for i in typedefs:
+                inner = [d for d in recursion.deps(group[i]) if fe.is_typedef(d)]
+                if all(id(d) in local or not any(d is g for g in group) for d in inner):
+                    order.append(i)
+                    local[id(group[i])] = "t%d.get()" % i
+                    typedefs.remove(i)
+                    break
+        order.extend(i for i, g in enumerate(group) if not fe.is_typedef(g))
+        for i, g in enumerate(group):
+            if not fe.is_typedef(g):
+                local[id(g)] = "f%d.get()" % i
+        self.local = local
+        try:
+            for i in order:
+                w("%s::type_ref t%d = [&] {" % (RD, i))
+                w.indent()
+                self.scc_builds[id(group[i])]()
+                w.dedent()
+                w("}();")
+        finally:
+            self.local = {}
+        for i in declared:
+            w("%s::detail::check(rdds_type_define(f%d.get(), t%d.get()));" % (RD, i, i))
+        w("return std::array<%s::type_ref, %d>{%s};" % (
+            RD, n, ", ".join("std::move(t%d)" % i for i in range(n))))
+        w.dedent()
+        w("}();")
+        w("return t;")
+        w.dedent()
+        w("}")
 
     def codec(self, node, write, read):
         """``rustorb::dds::codec<T>`` of a struct, union, enum or bitmask;
@@ -485,6 +628,64 @@ class CxxDds(object):
             lambda: w("rdds_out_bitmask(s, static_cast<uint64_t>(v));"),
             lambda: w("v = static_cast<%s>(rdds_in_bitmask(s));" % c),
         )
+
+    def bitset(self, node):
+        """The type of a bitset (rdds_bitset_builder) and its codec: one
+        integer of the bits, each bitfield at its position."""
+        w = self.w
+        fields = fe.bitset_fields(node)
+        c = self.cxx(node)
+
+        def build():
+            w("rdds_bitset_builder* b = nullptr;")
+            w('%s::detail::check(rdds_bitset_builder_new("%s", &b));' % (RD, self.type_name(node)))
+            w("rdds_status st = RDDS_RETCODE_OK;")
+            for f in fields:
+                w('if (st == RDDS_RETCODE_OK) st = rdds_bitset_builder_add_field(b, "%s", %d, %d, %s);'
+                  % (f.name, f.position, f.bits, TYPE_KIND[f.kind]))
+            w("rdds_type* t = nullptr;")
+            w("if (st == RDDS_RETCODE_OK) st = rdds_bitset_builder_build(b, &t);")
+            w("rdds_bitset_builder_release(b);")
+            w("%s::detail::check(st);" % RD)
+            w("return %s::type_ref(t);" % RD)
+
+        self.builder_fn(node, build)
+
+        def write():
+            if not fields:
+                w("(void)v;")
+                w("rdds_out_bitmask(s, 0);")
+                return
+            parts = []
+            for f in fields:
+                v = "static_cast<uint64_t>(v.%s)" % cxx_name(f.name)
+                if f.kind != "boolean" and f.bits < 64:
+                    v = "(%s & 0x%xu)" % (v, (1 << f.bits) - 1)
+                if f.position:
+                    v = "(%s << %d)" % (v, f.position)
+                parts.append(v)
+            w("rdds_out_bitmask(s, %s);" % " | ".join(parts))
+
+        def read():
+            if not fields:
+                w("(void)v;")
+                w("(void)rdds_in_bitmask(s);")
+                return
+            w("const uint64_t b = rdds_in_bitmask(s);")
+            for f in fields:
+                n = cxx_name(f.name)
+                v = "(b >> %d)" % f.position if f.position else "b"
+                if f.kind == "boolean":
+                    w("v.%s = (%s & 1u) != 0;" % (n, v))
+                elif f.signed:
+                    # Sign-extended: the top bit of the field is its sign.
+                    w("v.%s = static_cast<%s>(static_cast<int64_t>(%s << %d) >> %d);"
+                      % (n, BASIC[f.kind], v, 64 - f.bits, 64 - f.bits))
+                else:
+                    mask = "" if f.bits == 64 else " & 0x%xu" % ((1 << f.bits) - 1)
+                    w("v.%s = static_cast<%s>(%s%s);" % (n, BASIC[f.kind], v, mask))
+
+        self.codec(node, write, read)
 
     def typedef(self, node):
         w = self.w

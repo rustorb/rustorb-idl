@@ -243,11 +243,31 @@ class OutputTest(unittest.TestCase):
         self.assertNotIn("class X", types)
         self.assertIn("class S", types)
 
+    def test_recursive_types_and_bitsets(self):
+        status, err, types, dds = generate("""
+            module M {
+              struct Node;
+              typedef sequence<Node> NodeSeq;
+              struct Node { long data; NodeSeq children; };
+              bitset Flags { bitfield<3> mode; bitfield<1> on; bitfield<2>; bitfield<5, short> d; };
+            };
+            """)
+        self.assertEqual(status, 0, err)
+        self.assertIn("class Node;", types)
+        self.assertIn("int16_t d : 5;", types)
+        # Node and NodeSeq are built together, with a forward declaration.
+        self.assertIn("inline const std::array<::rustorb::dds::type_ref, 2>& rorb_scc_Node() {", dds)
+        self.assertIn('rdds_type_forward("M::Node", &f0_)', dds)
+        self.assertIn("rdds_type_define(f0.get(), t0.get())", dds)
+        self.assertIn("template <> struct codec<::M::Node>;", dds)
+        self.assertIn('rdds_bitset_builder_add_field(b, "d", 6, 5, RDDS_TK_INT16)', dds)
+        self.assertIn("v.d = static_cast<int16_t>(static_cast<int64_t>((b >> 6) << 59) >> 59);", dds)
+
     def test_refused(self):
         for idl, what in (
             ("struct A { long a; }; struct B : A { long b; };", "inheritance"),
             ("@mutable union U switch (long) { case 1: long x; };", "mutable unions"),
-            ("struct S; struct T { long a; }; struct S { long a; };", "forward declarations"),
+            ("struct S; struct S { long a; sequence<S> s; S t[2]; };", "by value"),
             ("struct S { @key @optional long a; };", "both @key and @optional"),
             ("struct S { @non_serialized long a; };", "@non_serialized"),
             ("struct S { any a; };", "no form in DDS"),
@@ -263,7 +283,7 @@ class OutputTest(unittest.TestCase):
 @unittest.skipIf(not (RUSTORB_DDS and CXX), "needs RUSTORB_DDS_SRC and a C++ compiler")
 class CompileTest(unittest.TestCase):
     def test_dds_only(self):
-        for idl in ("DdsMapping.idl", "DdsXTypes.idl"):
+        for idl in ("DdsMapping.idl", "DdsXTypes.idl", "DdsRecursive.idl"):
             outdir = tempfile.mkdtemp(dir=OUT)
             path = os.path.join(TEST_IDL, idl)
             status, err = run(outdir, "-Wbdds_only", path)

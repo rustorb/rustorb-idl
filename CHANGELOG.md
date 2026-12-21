@@ -6,6 +6,40 @@ rustorb/rustorb; see its CHANGELOG.md for them.
 
 ## [Unreleased]
 
+### Added
+
+- DDS output of recursive types and bitsets (#14) for Rust, Python, C++
+  and Java (`-Wbdds_only`; Rust also `-Wbdds`), as rustorb-dds describes
+  them (DDS-XTypes 1.3, 7.3.4.8):
+  - Types that depend on themselves, through forward declarations
+    (`struct Node; typedef sequence<Node> NodeSeq; struct Node { ...
+    NodeSeq children; };`) or directly, are no longer refused. The types
+    of a strongly connected component are described together, once, by
+    one function of the first of them (`__xtypes_scc_<Name>()` in Rust
+    with `-Wbxtypes`, `rorb_scc_<Name>()` in C++, `sccTypes()` of the
+    codec in Java), which declares each struct and union first and
+    defines it once built. Python names a type defined later by its
+    string, which rustorb_dds resolves. In Rust, `max_key_end` of a type
+    whose key holder contains itself is `None` (it never ended before
+    for one held in a bounded sequence or `@external`). C++ holds a
+    recursive type only through a sequence, Java through a sequence or
+    an `@optional` member; holding one by value is an error there.
+  - `bitset` (IDL 4.2, 7.4.13.4.3.2): a struct (Rust, `to_bits` /
+    `from_bits`), a `@rustorb_dds.bitset` class (Python), a class of
+    bit-fields (C++) or a class with `<Name>Codec.bits` / `of` (Java) of
+    the named bitfields, those of the base bitsets first. The type is
+    rustorb-dds's `BitsetType` (default holders as in IDL: `boolean` for
+    one bit, else the smallest unsigned type), sent as the smallest
+    unsigned integer that holds the bitfields, the first in the least
+    significant bits; signed bitfields are sign-extended when read.
+  - The TypeObject hashes and the XCDR2 samples of the four languages are
+    the same (tests/idl/DdsRecursive.idl, python/tests/test_dds_recursive.py
+    with `RUSTORB_DDS_SRC`).
+- The Java output needs `Types.forward`, `Types.define` and
+  `Types.BitsetBuilder` of rustorb-dds's Java binding (rustorb/rustorb-dds#179),
+  for recursive types and bitsets only.
+- C# and Ruby still refuse forward declarations and bitsets.
+
 ## [0.10.0] - 2026-12-15
 
 ### Added

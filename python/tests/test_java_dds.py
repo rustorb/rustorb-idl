@@ -204,11 +204,30 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(status, 0, err)
         self.assertEqual(sorted(files), ["S.java", "SCodec.java"])
 
+    def test_recursive_types_and_bitsets(self):
+        status, err, files = generate("""
+            struct Node;
+            typedef sequence<Node> NodeSeq;
+            struct Node { long data; NodeSeq children; @optional Node next; };
+            bitset Flags { bitfield<3> mode; bitfield<1> on; bitfield<2>; bitfield<5, short> d; };
+            """)
+        self.assertEqual(status, 0, err)
+        codec = files["NodeCodec.java"]
+        # Node and NodeSeq are built together, by the codec of the first.
+        self.assertIn("public static org.rustorb.dds.TypeRef[] sccTypes() {", codec)
+        self.assertIn('org.rustorb.dds.TypeRef f0 = org.rustorb.dds.Types.forward("Node");', codec)
+        self.assertIn("org.rustorb.dds.Types.define(f0, t0);", codec)
+        self.assertIn("return NodeCodec.sccTypes()[1];", files["NodeSeqCodec.java"])
+        flags = files["FlagsCodec.java"]
+        self.assertIn('.field("d", 6, 5, org.rustorb.dds.Types.TK_INT16)', flags)
+        self.assertIn("v.d = (short) (((bits >>> 6) << 59) >> 59);", flags)
+        self.assertIn("public short d;", files["Flags.java"])
+
     def test_refused(self):
         for idl, what in (
             ("struct A { long a; }; struct B : A { long b; };", "inheritance"),
             ("@mutable union U switch (long) { case 1: long x; };", "mutable unions"),
-            ("struct S; struct T { long a; }; struct S { long a; };", "forward declarations"),
+            ("struct S; struct S { long a; S s; };", "by value"),
             ("struct S { @key @optional long a; };", "both @key and @optional"),
             ("struct S { @non_serialized long a; };", "@non_serialized"),
             ("struct S { any a; };", "no form in DDS"),
@@ -241,7 +260,7 @@ class CompileTest(unittest.TestCase):
         return [os.path.join(RUSTORB_DDS, "java", "src", "main", "java")]
 
     def test_dds_only(self):
-        for idl in ("DdsMapping.idl", "DdsXTypes.idl"):
+        for idl in ("DdsMapping.idl", "DdsXTypes.idl", "DdsRecursive.idl"):
             outdir = tempfile.mkdtemp(dir=OUT)
             status, err = run(outdir, "-Wbdds_only", os.path.join(TEST_IDL, idl))
             self.assertEqual(status, 0, err)

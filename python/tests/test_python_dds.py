@@ -135,11 +135,26 @@ class OutputTest(unittest.TestCase):
         )
         self.assertIn("import pkg.Base_dds as _0_f_Base_dds", text)
 
+    def test_recursive_types_and_bitsets(self):
+        status, err, text = generate("""
+            module M {
+              struct Node;
+              typedef sequence<Node> NodeSeq;
+              struct Node { long data; NodeSeq children; @optional Node next; };
+              bitset Flags { bitfield<3> mode; bitfield<1> on; bitfield<2>; bitfield<5, short> d; };
+            };
+            """)
+        self.assertEqual(status, 0, err)
+        # Named by its string before it is defined; rustorb_dds finds it.
+        self.assertIn('M.NodeSeq = _0_dds.typedef("M::NodeSeq", _0_dds.sequence("M::Node"))', text)
+        self.assertIn('next: _0_dds.member("M::Node", optional=True)', text)
+        self.assertIn("    _0_pad0: _0_dds.bitfield(2)", text)
+        self.assertIn("    d: _0_dds.bitfield(5, _0_dds.int16)", text)
+
     def test_refused(self):
         for idl, what in (
             ("struct A { long a; }; struct B : A { long b; };", "inheritance"),
             ("@mutable union U switch (long) { case 1: long x; };", "mutable unions"),
-            ("struct S; struct T { sequence<S> s; }; struct S { long a; };", "forward declarations"),
             ("struct S { @key @optional long a; };", "both @key and @optional"),
             ("struct S { @non_serialized long a; };", "@non_serialized"),
             ("struct S { any a; };", "no form in DDS"),
